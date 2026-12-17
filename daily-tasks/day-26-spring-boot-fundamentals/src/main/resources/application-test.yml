@@ -1,0 +1,10 @@
+server:
+  port: 0
+
+banking:
+  service:
+    environment-name: TEST
+    daily-transfer-limit: 10000.00
+    otp-expiry-seconds: 60
+    support-email: qa-support@hcl-banking.local
+    audit-log-enabled: false

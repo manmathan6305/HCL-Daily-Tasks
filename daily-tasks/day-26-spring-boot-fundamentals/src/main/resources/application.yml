@@ -1,0 +1,28 @@
+spring:
+  application:
+    name: banking-service
+  profiles:
+    active: dev
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,env,beans
+  endpoint:
+    health:
+      show-details: always
+
+info:
+  app:
+    name: Smart Banking Service
+    module: Module 6 - Spring Boot Fundamentals
+    version: 0.1.0
+
+banking:
+  service:
+    environment-name: DEFAULT
+    daily-transfer-limit: 25000.00
+    otp-expiry-seconds: 180
+    support-email: support@hcl-banking.local
+    audit-log-enabled: true

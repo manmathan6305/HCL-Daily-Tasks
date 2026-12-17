@@ -1,0 +1,10 @@
+server:
+  port: 8081
+
+banking:
+  service:
+    environment-name: DEVELOPMENT
+    daily-transfer-limit: 50000.00
+    otp-expiry-seconds: 300
+    support-email: dev-support@hcl-banking.local
+    audit-log-enabled: true

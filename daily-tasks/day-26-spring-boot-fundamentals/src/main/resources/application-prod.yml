@@ -1,0 +1,10 @@
+server:
+  port: 8082
+
+banking:
+  service:
+    environment-name: PRODUCTION
+    daily-transfer-limit: 500000.00
+    otp-expiry-seconds: 120
+    support-email: ops@hcl-banking.com
+    audit-log-enabled: true
