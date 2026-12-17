@@ -38,6 +38,12 @@ The daily tasks are designed to build progressive competency in modern Java deve
 | Day 20 | Daily Task 20 | Joins & Aggregations | Completed | E-commerce reporting: 10 queries (LEFT JOIN + IS NULL for zero-order customers, revenue per category, HAVING threshold filters, employee-manager self-join, UNION catalog, COUNT(*) vs COUNT(col)), 5 project reports with GROUP BY/HAVING | `day-20: joins-aggregations` | [Day 20](./daily-tasks/day-20-joins-aggregations) |
 | Day 21 | Daily Task 21 | Views, Indexing & Constraints | Completed | Constraints test suite (CHECK, UNIQUE, NOT NULL, DEFAULT, ON DELETE CASCADE/RESTRICT proven with failing inserts), composite index with before/after EXPLAIN query plan analysis (Table Scan vs Index Search), 2 reporting/security views | `day-21: views-indexing-constraints` | [Day 21](./daily-tasks/day-21-views-indexing-constraints) |
 | Day 22 | Daily Task 22 | Transactions | Completed | Bank Transfer Lab: money transfer with COMMIT, forced failure with ROLLBACK proving consistency, nested savepoints, two-session lost update reproduction and resolution using pessimistic row locking (SELECT ... FOR UPDATE) | `day-22: transactions` | [Day 22](./daily-tasks/day-22-transactions) |
+| Day 23 | Daily Task 23 | AI Integration (Modern Java + SQL) | Completed | AI Validation Lab: 3 stream pipelines & 3 SQL reports verified against deterministic datasets; Smart Banking AI-USAGE.md logging 3 stream fixes (side effects, toMap crashes, readability) & 3 SQL fixes (join type, fan-out/GROUP BY, HAVING vs WHERE) | `day-23: ai-integration-modern-java` | [Day 23](./daily-tasks/day-23-ai-integration-modern-java) |
+| Day 24 | Daily Task 24 | ASSESSMENT 2 — SQL Checkpoint | Completed | 2.5-hr practical on A2 SQL rubric (100/100): Final 3NF Smart Banking schema (branches, customers, accounts, transactions), seed dataset, 10 trainer business queries, constraint/EXPLAIN/ACID rollback verification | `day-24: assessment-2` | [Day 24](./daily-tasks/day-24-assessment-2) |
+| Day 25 | Daily Task 25 | Spring Core Concepts | Completed | NotificationLab: NotificationSender with Email (@Primary) and SMS (@Qualifier) via strict constructor DI, @Configuration @Bean formatter, @PostConstruct/@PreDestroy lifecycle logs, singleton vs prototype identityHashCode comparison, Smart Banking project beans plan | `day-25: spring-core-concepts` | [Day 25](./daily-tasks/day-25-spring-core-concepts) |
+| Day 26 | Daily Task 26 | Spring Boot Fundamentals | Completed | Smart Banking service skeleton (banking-service) with web + actuator starters, 5 externalized @ConfigurationProperties settings, dev/test/prod YAML profiles, @ConditionalOnProperty logger, and captured --debug auto-configuration report | `day-26: spring-boot-fundamentals` | [Day 26](./daily-tasks/day-26-spring-boot-fundamentals) |
+| Day 27 | Daily Task 27 | REST Design Principles | Completed | School Library REST API design (14 endpoints + HATEOAS), critique & fix of 10 bad endpoint anti-patterns, full Smart Banking REST API design table (18 endpoints), and automated naming/status-code linter | `day-27: rest-design-principles` | [Day 27](./daily-tasks/day-27-rest-design-principles) |
+| Day 28 | Daily Task 28 | RESTful API Development — Part 1 | Completed | Books CRUD & query-param search API (201 + Location on create, 204 on delete) + Smart Banking Accounts Module 1 controllers, Java 21 DTO records, mapper layer, MockMvc tests, and Postman collection | `day-28: restful-api-development` | [Day 28](./daily-tasks/day-28-restful-api-development) |
 
 ## 📁 Repository Directory Structure
 
@@ -295,7 +301,87 @@ HCL-Daily-Tasks/
 │   │   └── BankTransferSimulation.java
 │   ├── test_runner.py
 │   └── README.md
-└── README.md```
+├── daily-tasks/day-23-ai-integration-modern-java/
+│   ├── deliverables/
+│   │   ├── AI-USAGE.md
+│   │   └── ai-validation-log.md
+│   ├── notes/
+│   │   ├── validating-ai-sql-joins-and-aggregations.md
+│   │   └── validating-ai-streams-and-functional-code.md
+│   ├── sql/
+│   │   ├── drill-reports.sql, drill-schema.sql, drill-seed.sql
+│   │   └── project-reports-verified.sql, project-verify-seed.sql
+│   ├── src/
+│   │   ├── model/
+│   │   ├── service/
+│   │   └── AiValidationRunner.java
+│   ├── test_runner.py
+│   └── README.md
+├── daily-tasks/day-24-assessment-2/
+│   ├── deliverables/
+│   │   ├── assessment-2-rubric.md
+│   │   └── query-verification-report.md
+│   ├── notes/
+│   │   ├── normalisation-3nf-audit.md
+│   │   └── sql-checkpoint-revision-quiz.md
+│   ├── sql/
+│   │   ├── queries.sql
+│   │   ├── schema.sql
+│   │   └── seed.sql
+│   ├── src/
+│   │   └── SqlAssessmentRunner.java
+│   ├── test_runner.py
+│   └── README.md
+├── daily-tasks/day-25-spring-core-concepts/
+│   ├── deliverables/
+│   │   ├── notification-lab-output.md
+│   │   └── project-beans-plan.md
+│   ├── notes/
+│   │   ├── bean-scopes-lifecycle-and-config.md
+│   │   └── ioc-container-and-di-patterns.md
+│   ├── src/
+│   │   ├── main/java/com/hcl/notification/
+│   │   └── test/java/com/hcl/notification/
+│   ├── pom.xml
+│   └── README.md
+├── daily-tasks/day-26-spring-boot-fundamentals/
+│   ├── deliverables/
+│   │   ├── auto-config-debug-report.md
+│   │   └── profile-verification-log.md
+│   ├── notes/
+│   │   ├── profiles-and-configuration-properties.md
+│   │   └── spring-boot-auto-configuration-and-starters.md
+│   ├── src/
+│   │   ├── main/java/com/hcl/banking/
+│   │   ├── main/resources/ (application.yml, dev, test, prod)
+│   │   └── test/java/com/hcl/banking/
+│   ├── pom.xml
+│   └── README.md
+├── daily-tasks/day-27-rest-design-principles/
+│   ├── deliverables/
+│   │   ├── bad-endpoints-critique.md
+│   │   ├── project-api-design-table.md
+│   │   └── school-library-api-design.md
+│   ├── notes/
+│   │   ├── http-status-codes-playbook.md
+│   │   └── rest-principles-methods-and-idempotency.md
+│   ├── verify_api_design.py
+│   └── README.md
+├── daily-tasks/day-28-restful-api-development/
+│   ├── deliverables/
+│   │   ├── api-verification-report.md
+│   │   └── day-28-restful-api.postman_collection.json
+│   ├── notes/
+│   │   ├── dto-records-entities-and-mapping-layer.md
+│   │   └── spring-mvc-controllers-and-mappings.md
+│   ├── src/
+│   │   ├── main/java/com/hcl/rest/ (books, banking, common)
+│   │   ├── main/resources/application.yml
+│   │   └── test/java/com/hcl/rest/
+│   ├── pom.xml
+│   └── README.md
+└── README.md
+```
 
 ## 🔁 Git Workflow
 ```bash

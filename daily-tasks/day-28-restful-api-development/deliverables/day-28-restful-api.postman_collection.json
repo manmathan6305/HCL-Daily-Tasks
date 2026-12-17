@@ -1,0 +1,387 @@
+{
+  "info": {
+    "_postman_id": "d28f1a2b-6c4e-4b3a-9e0a-202612170028",
+    "name": "HCL Day 28 - Books & Smart Banking REST API",
+    "description": "Postman collection covering Day 28 Hands-On Books CRUD/Search API and Smart Banking Accounts Module 1 with status code and Location header assertions.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080",
+      "type": "string"
+    },
+    {
+      "key": "createdBookId",
+      "value": "5",
+      "type": "string"
+    },
+    {
+      "key": "createdAccountNumber",
+      "value": "ACC10005",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "1. Books API (Hands-On Lab)",
+      "item": [
+        {
+          "name": "GET All Books",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 200 OK', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Response is JSON array', function () { pm.expect(pm.response.json()).to.be.an('array'); });"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/books",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "books"]
+            }
+          }
+        },
+        {
+          "name": "GET Search Books (Query Params)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 200 OK', function () { pm.response.to.have.status(200); });"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/books?author=Joshua&available=true",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "books"],
+              "query": [
+                { "key": "author", "value": "Joshua" },
+                { "key": "available", "value": "true" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "POST Create Book (201 + Location)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 201 Created', function () { pm.response.to.have.status(201); });",
+                  "pm.test('Location header is present', function () { pm.response.to.have.header('Location'); });",
+                  "var data = pm.response.json();",
+                  "pm.collectionVariables.set('createdBookId', data.id);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"isbn\": \"978-0134757599\",\n  \"title\": \"Refactoring\",\n  \"author\": \"Martin Fowler\",\n  \"category\": \"Architecture\",\n  \"totalCopies\": 5,\n  \"availableCopies\": 5\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/books",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "books"]
+            }
+          }
+        },
+        {
+          "name": "GET Book by ID",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 200 OK', function () { pm.response.to.have.status(200); });"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/books/{{createdBookId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "books", "{{createdBookId}}"]
+            }
+          }
+        },
+        {
+          "name": "PUT Full Update Book",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 200 OK', function () { pm.response.to.have.status(200); });"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"isbn\": \"978-0134757599\",\n  \"title\": \"Refactoring (2nd Edition)\",\n  \"author\": \"Martin Fowler\",\n  \"category\": \"Architecture\",\n  \"totalCopies\": 6,\n  \"availableCopies\": 4\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/books/{{createdBookId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "books", "{{createdBookId}}"]
+            }
+          }
+        },
+        {
+          "name": "PATCH Partial Update Book",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 200 OK', function () { pm.response.to.have.status(200); });"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"availableCopies\": 0\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/books/{{createdBookId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "books", "{{createdBookId}}"]
+            }
+          }
+        },
+        {
+          "name": "DELETE Book (204 No Content)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 204 No Content', function () { pm.response.to.have.status(204); });"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/books/{{createdBookId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "books", "{{createdBookId}}"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Smart Banking Accounts API (Project Module 1)",
+      "item": [
+        {
+          "name": "GET All Accounts (Filtered)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 200 OK', function () { pm.response.to.have.status(200); });"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/accounts?branchCode=BR001&status=ACTIVE",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "accounts"],
+              "query": [
+                { "key": "branchCode", "value": "BR001" },
+                { "key": "status", "value": "ACTIVE" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "POST Open Account (201 + Location)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 201 Created', function () { pm.response.to.have.status(201); });",
+                  "pm.test('Location header is present', function () { pm.response.to.have.header('Location'); });",
+                  "var data = pm.response.json();",
+                  "pm.collectionVariables.set('createdAccountNumber', data.accountNumber);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"customerId\": \"CUST005\",\n  \"branchCode\": \"BR002\",\n  \"accountType\": \"SAVINGS\",\n  \"initialDeposit\": 0.00\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/accounts",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "accounts"]
+            }
+          }
+        },
+        {
+          "name": "GET Account by Number",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 200 OK', function () { pm.response.to.have.status(200); });"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/accounts/{{createdAccountNumber}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "accounts", "{{createdAccountNumber}}"]
+            }
+          }
+        },
+        {
+          "name": "PUT Update Account",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 200 OK', function () { pm.response.to.have.status(200); });"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"branchCode\": \"BR001\",\n  \"accountType\": \"SALARY\",\n  \"status\": \"ACTIVE\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/accounts/{{createdAccountNumber}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "accounts", "{{createdAccountNumber}}"]
+            }
+          }
+        },
+        {
+          "name": "PATCH Freeze Account Status",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 200 OK', function () { pm.response.to.have.status(200); });"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"FROZEN\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/accounts/{{createdAccountNumber}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "accounts", "{{createdAccountNumber}}"]
+            }
+          }
+        },
+        {
+          "name": "DELETE Zero-Balance Account (204 No Content)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 204 No Content', function () { pm.response.to.have.status(204); });"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/accounts/{{createdAccountNumber}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "accounts", "{{createdAccountNumber}}"]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

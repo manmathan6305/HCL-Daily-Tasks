@@ -1,0 +1,64 @@
+package com.hcl.rest.banking.repository;
+
+import com.hcl.rest.banking.model.AccountEntity;
+import com.hcl.rest.banking.model.AccountStatus;
+import com.hcl.rest.banking.model.AccountType;
+import org.springframework.stereotype.Repository;
+
+import java.math.BigDecimal;
+import java.time.Instant;
+import java.time.LocalDate;
+import java.util.Comparator;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.atomic.AtomicInteger;
+
+/**
+ * In-memory account store aligned with Day 24 Smart Banking schema identifiers.
+ */
+@Repository
+public class InMemoryAccountRepository {
+
+    private final Map<String, AccountEntity> store = new ConcurrentHashMap<>();
+    private final AtomicInteger sequence = new AtomicInteger(10004);
+
+    public InMemoryAccountRepository() {
+        seedInitialAccounts();
+    }
+
+    private void seedInitialAccounts() {
+        save(new AccountEntity("ACC10001", "CUST001", "BR001", AccountType.SAVINGS,
+                new BigDecimal("125000.00"), AccountStatus.ACTIVE, LocalDate.of(2024, 3, 15), 12, Instant.now()));
+        save(new AccountEntity("ACC10002", "CUST002", "BR001", AccountType.CURRENT,
+                new BigDecimal("450000.00"), AccountStatus.ACTIVE, LocalDate.of(2024, 6, 1), 18, Instant.now()));
+        save(new AccountEntity("ACC10003", "CUST003", "BR002", AccountType.SALARY,
+                new BigDecimal("82000.50"), AccountStatus.ACTIVE, LocalDate.of(2025, 1, 10), 8, Instant.now()));
+        save(new AccountEntity("ACC10004", "CUST004", "BR003", AccountType.SAVINGS,
+                new BigDecimal("0.00"), AccountStatus.DORMANT, LocalDate.of(2023, 11, 20), 25, Instant.now()));
+    }
+
+    public String nextAccountNumber() {
+        return "ACC" + sequence.incrementAndGet();
+    }
+
+    public AccountEntity save(AccountEntity entity) {
+        store.put(entity.getAccountNumber(), entity);
+        return entity;
+    }
+
+    public Optional<AccountEntity> findByAccountNumber(String accountNumber) {
+        return Optional.ofNullable(store.get(accountNumber));
+    }
+
+    public List<AccountEntity> findAll() {
+        return store.values().stream()
+                .sorted(Comparator.comparing(AccountEntity::getAccountNumber))
+                .toList();
+    }
+
+    public boolean deleteByAccountNumber(String accountNumber) {
+        return store.remove(accountNumber) != null;
+    }
+}
