@@ -44,6 +44,7 @@ The daily tasks are designed to build progressive competency in modern Java deve
 | Day 26 | Daily Task 26 | Spring Boot Fundamentals | Completed | Smart Banking service skeleton (banking-service) with web + actuator starters, 5 externalized @ConfigurationProperties settings, dev/test/prod YAML profiles, @ConditionalOnProperty logger, and captured --debug auto-configuration report | `day-26: spring-boot-fundamentals` | [Day 26](./daily-tasks/day-26-spring-boot-fundamentals) |
 | Day 27 | Daily Task 27 | REST Design Principles | Completed | School Library REST API design (14 endpoints + HATEOAS), critique & fix of 10 bad endpoint anti-patterns, full Smart Banking REST API design table (18 endpoints), and automated naming/status-code linter | `day-27: rest-design-principles` | [Day 27](./daily-tasks/day-27-rest-design-principles) |
 | Day 28 | Daily Task 28 | RESTful API Development — Part 1 | Completed | Books CRUD & query-param search API (201 + Location on create, 204 on delete) + Smart Banking Accounts Module 1 controllers, Java 21 DTO records, mapper layer, MockMvc tests, and Postman collection | `day-28: restful-api-development` | [Day 28](./daily-tasks/day-28-restful-api-development) |
+| Day 29 | Daily Task 29 | RESTful API Development — Part 2 | Completed | JSON & XML content negotiation (Accept/produces/consumes), true partial PATCH, nested /authors/{id}/books, X-API-Version=2 header versioning, complete Smart Banking Accounts + nested /accounts/{accountNumber}/transactions & /customers/{customerId}/accounts, and updated Postman collection | `day-29: restful-api-development` | [Day 29](./daily-tasks/day-29-restful-api-development) |
 
 ## 📁 Repository Directory Structure
 
@@ -374,6 +375,19 @@ HCL-Daily-Tasks/
 │   ├── notes/
 │   │   ├── dto-records-entities-and-mapping-layer.md
 │   │   └── spring-mvc-controllers-and-mappings.md
+│   ├── src/
+│   │   ├── main/java/com/hcl/rest/ (books, banking, common)
+│   │   ├── main/resources/application.yml
+│   │   └── test/java/com/hcl/rest/
+│   ├── pom.xml
+│   └── README.md
+├── daily-tasks/day-29-restful-api-development/
+│   ├── deliverables/
+│   │   ├── content-negotiation-and-patch-report.md
+│   │   └── day-29-restful-api-part2.postman_collection.json
+│   ├── notes/
+│   │   ├── content-negotiation-and-produces-consumes.md
+│   │   └── patch-nested-resources-and-versioning.md
 │   ├── src/
 │   │   ├── main/java/com/hcl/rest/ (books, banking, common)
 │   │   ├── main/resources/application.yml

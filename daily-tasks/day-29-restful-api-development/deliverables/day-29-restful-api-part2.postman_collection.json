@@ -1,0 +1,262 @@
+{
+  "info": {
+    "_postman_id": "d29a8f10-3b2c-4d91-8a11-202612190029",
+    "name": "HCL Day 29 - Content Negotiation, PATCH & Nested Resources",
+    "description": "Updated Postman v2.1 collection covering Books JSON/XML Accept content negotiation, partial PATCH, nested /authors/{id}/books, X-API-Version=2, and full Smart Banking Accounts + nested /transactions and /customers/{id}/accounts.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:8080", "type": "string" },
+    { "key": "createdBookId", "value": "6", "type": "string" },
+    { "key": "createdAccountNumber", "value": "ACC10005", "type": "string" }
+  ],
+  "item": [
+    {
+      "name": "1. Books & Authors API (Content Negotiation, PATCH, Nested)",
+      "item": [
+        {
+          "name": "GET Book as JSON (Accept: application/json)",
+          "event": [{
+            "listen": "test",
+            "script": {
+              "exec": [
+                "pm.test('200 OK JSON', function () { pm.response.to.have.status(200); pm.response.to.be.json; });"
+              ],
+              "type": "text/javascript"
+            }
+          }],
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": { "raw": "{{baseUrl}}/api/v1/books/1", "host": ["{{baseUrl}}"], "path": ["api", "v1", "books", "1"] }
+          }
+        },
+        {
+          "name": "GET Book as XML (Accept: application/xml)",
+          "event": [{
+            "listen": "test",
+            "script": {
+              "exec": [
+                "pm.test('200 OK XML', function () { pm.response.to.have.status(200); pm.expect(pm.response.headers.get('Content-Type')).to.include('xml'); });"
+              ],
+              "type": "text/javascript"
+            }
+          }],
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/xml" }],
+            "url": { "raw": "{{baseUrl}}/api/v1/books/1", "host": ["{{baseUrl}}"], "path": ["api", "v1", "books", "1"] }
+          }
+        },
+        {
+          "name": "GET Book V2 via Header (X-API-Version: 2)",
+          "event": [{
+            "listen": "test",
+            "script": {
+              "exec": [
+                "pm.test('200 OK V2', function () { pm.response.to.have.status(200); pm.expect(pm.response.json().apiVersion).to.eql('v2'); });"
+              ],
+              "type": "text/javascript"
+            }
+          }],
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "X-API-Version", "value": "2" }
+            ],
+            "url": { "raw": "{{baseUrl}}/api/v1/books/1", "host": ["{{baseUrl}}"], "path": ["api", "v1", "books", "1"] }
+          }
+        },
+        {
+          "name": "PATCH Book Partial Update",
+          "event": [{
+            "listen": "test",
+            "script": {
+              "exec": [
+                "pm.test('200 OK Partial PATCH', function () { pm.response.to.have.status(200); pm.expect(pm.response.json().title).to.eql('Effective Java'); });"
+              ],
+              "type": "text/javascript"
+            }
+          }],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "body": { "mode": "raw", "raw": "{\n  \"availableCopies\": 1\n}" },
+            "url": { "raw": "{{baseUrl}}/api/v1/books/1", "host": ["{{baseUrl}}"], "path": ["api", "v1", "books", "1"] }
+          }
+        },
+        {
+          "name": "GET Nested Author Books (/authors/1/books)",
+          "event": [{
+            "listen": "test",
+            "script": {
+              "exec": [
+                "pm.test('200 OK Author Books', function () { pm.response.to.have.status(200); });"
+              ],
+              "type": "text/javascript"
+            }
+          }],
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": { "raw": "{{baseUrl}}/api/v1/authors/1/books", "host": ["{{baseUrl}}"], "path": ["api", "v1", "authors", "1", "books"] }
+          }
+        },
+        {
+          "name": "POST Create Book Under Author (XML Response + 201)",
+          "event": [{
+            "listen": "test",
+            "script": {
+              "exec": [
+                "pm.test('201 Created XML', function () { pm.response.to.have.status(201); pm.response.to.have.header('Location'); });"
+              ],
+              "type": "text/javascript"
+            }
+          }],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Accept", "value": "application/xml" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"isbn\": \"978-0134685000\",\n  \"title\": \"Java Concurrency Notes\",\n  \"category\": \"Java\",\n  \"totalCopies\": 4,\n  \"availableCopies\": 4\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/api/v1/authors/1/books", "host": ["{{baseUrl}}"], "path": ["api", "v1", "authors", "1", "books"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Smart Banking Accounts & Nested Transactions (Project Module 1)",
+      "item": [
+        {
+          "name": "GET Account as XML (Accept: application/xml)",
+          "event": [{
+            "listen": "test",
+            "script": {
+              "exec": [
+                "pm.test('200 OK XML', function () { pm.response.to.have.status(200); pm.expect(pm.response.headers.get('Content-Type')).to.include('xml'); });"
+              ],
+              "type": "text/javascript"
+            }
+          }],
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/xml" }],
+            "url": { "raw": "{{baseUrl}}/api/v1/accounts/ACC10001", "host": ["{{baseUrl}}"], "path": ["api", "v1", "accounts", "ACC10001"] }
+          }
+        },
+        {
+          "name": "GET Nested Customer Accounts (/customers/CUST001/accounts)",
+          "event": [{
+            "listen": "test",
+            "script": {
+              "exec": [
+                "pm.test('200 OK', function () { pm.response.to.have.status(200); });"
+              ],
+              "type": "text/javascript"
+            }
+          }],
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": { "raw": "{{baseUrl}}/api/v1/customers/CUST001/accounts", "host": ["{{baseUrl}}"], "path": ["api", "v1", "customers", "CUST001", "accounts"] }
+          }
+        },
+        {
+          "name": "POST Open New Account (201 + Location)",
+          "event": [{
+            "listen": "test",
+            "script": {
+              "exec": [
+                "pm.test('201 Created', function () { pm.response.to.have.status(201); pm.response.to.have.header('Location'); });",
+                "pm.collectionVariables.set('createdAccountNumber', pm.response.json().accountNumber);"
+              ],
+              "type": "text/javascript"
+            }
+          }],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"customerId\": \"CUST005\",\n  \"branchCode\": \"BR001\",\n  \"accountType\": \"SAVINGS\",\n  \"initialDeposit\": 25000.00\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/api/v1/accounts", "host": ["{{baseUrl}}"], "path": ["api", "v1", "accounts"] }
+          }
+        },
+        {
+          "name": "PATCH Account Branch Partial Update",
+          "event": [{
+            "listen": "test",
+            "script": {
+              "exec": [
+                "pm.test('200 OK Partial PATCH', function () { pm.response.to.have.status(200); pm.expect(pm.response.json().status).to.eql('ACTIVE'); });"
+              ],
+              "type": "text/javascript"
+            }
+          }],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "body": { "mode": "raw", "raw": "{\n  \"branchCode\": \"BR002\"\n}" },
+            "url": { "raw": "{{baseUrl}}/api/v1/accounts/{{createdAccountNumber}}", "host": ["{{baseUrl}}"], "path": ["api", "v1", "accounts", "{{createdAccountNumber}}"] }
+          }
+        },
+        {
+          "name": "GET Nested Account Transactions (/accounts/{acc}/transactions)",
+          "event": [{
+            "listen": "test",
+            "script": {
+              "exec": [
+                "pm.test('200 OK', function () { pm.response.to.have.status(200); });"
+              ],
+              "type": "text/javascript"
+            }
+          }],
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": { "raw": "{{baseUrl}}/api/v1/accounts/{{createdAccountNumber}}/transactions", "host": ["{{baseUrl}}"], "path": ["api", "v1", "accounts", "{{createdAccountNumber}}", "transactions"] }
+          }
+        },
+        {
+          "name": "POST Nested Account Transaction (201 + Location)",
+          "event": [{
+            "listen": "test",
+            "script": {
+              "exec": [
+                "pm.test('201 Created', function () { pm.response.to.have.status(201); pm.response.to.have.header('Location'); });"
+              ],
+              "type": "text/javascript"
+            }
+          }],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"txnType\": \"DEBIT\",\n  \"channel\": \"UPI\",\n  \"amount\": 5000.00,\n  \"description\": \"Utility bill payment\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/api/v1/accounts/{{createdAccountNumber}}/transactions", "host": ["{{baseUrl}}"], "path": ["api", "v1", "accounts", "{{createdAccountNumber}}", "transactions"] }
+          }
+        }
+      ]
+    }
+  ]
+}
