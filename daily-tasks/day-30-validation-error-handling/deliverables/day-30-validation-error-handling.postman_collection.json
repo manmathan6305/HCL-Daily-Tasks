@@ -1,0 +1,141 @@
+{
+  "info": {
+    "name": "Day 30 - Validation & Error Handling (RFC 7807 ProblemDetail)",
+    "_postman_id": "d30-validation-problem-detail-collection",
+    "description": "Postman v2.1 collection testing Bean Validation, custom validators (@ValidIsbn, @ValidCopyCounts, @ValidAccountOpening, @DistinctTransferAccounts), validation groups, and RFC 7807 ProblemDetail error responses.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080"
+    }
+  ],
+  "item": [
+    {
+      "name": "Books API Validation",
+      "item": [
+        {
+          "name": "Create Book (Valid -> 201)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"isbn\": \"978-0134685991\",\n  \"title\": \"Effective Java\",\n  \"author\": \"Joshua Bloch\",\n  \"category\": \"Java\",\n  \"totalCopies\": 5,\n  \"availableCopies\": 4,\n  \"publisherEmail\": \"books@addisonwesley.com\",\n  \"nextAuditDate\": \"2028-05-01\"\n}"
+            },
+            "url": "{{baseUrl}}/api/v1/books"
+          }
+        },
+        {
+          "name": "Create Book (Invalid ISBN & Copies -> 400 ProblemDetail)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"isbn\": \"978-0134685990\",\n  \"title\": \"A\",\n  \"author\": \"Joshua Bloch\",\n  \"category\": \"Java\",\n  \"totalCopies\": 3,\n  \"availableCopies\": 5,\n  \"publisherEmail\": \"bad-email\",\n  \"nextAuditDate\": \"2020-01-01\"\n}"
+            },
+            "url": "{{baseUrl}}/api/v1/books"
+          }
+        },
+        {
+          "name": "Get Book (Negative ID -> 400 ConstraintViolation)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/books/-1"
+          }
+        },
+        {
+          "name": "Validation Group OnCreate (With ID -> 400)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id\": 10,\n  \"isbn\": \"978-0134685991\",\n  \"title\": \"Effective Java\"\n}"
+            },
+            "url": "{{baseUrl}}/api/v1/books/groups"
+          }
+        },
+        {
+          "name": "Validation Group OnUpdate (With ID -> 200)",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id\": 1,\n  \"isbn\": \"978-0134685991\",\n  \"title\": \"Effective Java\"\n}"
+            },
+            "url": "{{baseUrl}}/api/v1/books/groups"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Smart Banking Validation",
+      "item": [
+        {
+          "name": "Open FD Account (Valid -> 201)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"customerId\": \"CUST009\",\n  \"branchCode\": \"BR001\",\n  \"accountType\": \"FD\",\n  \"initialDeposit\": 25000.00,\n  \"ownerEmail\": \"priya.iyer@hclbank.local\"\n}"
+            },
+            "url": "{{baseUrl}}/api/v1/accounts"
+          }
+        },
+        {
+          "name": "Open FD Account Below Min Deposit -> 400 ProblemDetail",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"customerId\": \"BAD\",\n  \"branchCode\": \"B1\",\n  \"accountType\": \"FD\",\n  \"initialDeposit\": 5000.00,\n  \"ownerEmail\": \"not-email\"\n}"
+            },
+            "url": "{{baseUrl}}/api/v1/accounts"
+          }
+        },
+        {
+          "name": "Transfer Same Account (@DistinctTransferAccounts -> 400)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"sourceAccountNumber\": \"ACC10001\",\n  \"destinationAccountNumber\": \"ACC10001\",\n  \"amount\": 1000.00,\n  \"remarks\": \"Self transfer\"\n}"
+            },
+            "url": "{{baseUrl}}/api/v1/transfers"
+          }
+        },
+        {
+          "name": "Transfer Valid (ACC10001 -> ACC10003 -> 201)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"sourceAccountNumber\": \"ACC10001\",\n  \"destinationAccountNumber\": \"ACC10003\",\n  \"amount\": 5000.00,\n  \"remarks\": \"Monthly savings sweep\"\n}"
+            },
+            "url": "{{baseUrl}}/api/v1/transfers"
+          }
+        },
+        {
+          "name": "Debit Overdraft on ACC10001 -> 422 ProblemDetail",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"txnType\": \"DEBIT\",\n  \"channel\": \"NEFT\",\n  \"amount\": 900000.00,\n  \"description\": \"Excessive debit\"\n}"
+            },
+            "url": "{{baseUrl}}/api/v1/accounts/ACC10001/transactions"
+          }
+        }
+      ]
+    }
+  ]
+}

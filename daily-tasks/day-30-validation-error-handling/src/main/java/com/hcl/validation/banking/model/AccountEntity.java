@@ -1,0 +1,111 @@
+package com.hcl.validation.banking.model;
+
+import java.math.BigDecimal;
+import java.time.Instant;
+import java.time.LocalDate;
+
+public class AccountEntity {
+
+    private String accountNumber;
+    private String customerId;
+    private String branchCode;
+    private AccountType accountType;
+    private BigDecimal balance;
+    private AccountStatus status;
+    private LocalDate openedDate;
+    private String ownerEmail;
+    private Instant updatedAt;
+
+    public AccountEntity(
+            String accountNumber,
+            String customerId,
+            String branchCode,
+            AccountType accountType,
+            BigDecimal balance,
+            AccountStatus status,
+            LocalDate openedDate,
+            String ownerEmail,
+            Instant updatedAt) {
+        this.accountNumber = accountNumber;
+        this.customerId = customerId;
+        this.branchCode = branchCode;
+        this.accountType = accountType;
+        this.balance = balance;
+        this.status = status;
+        this.openedDate = openedDate;
+        this.ownerEmail = ownerEmail;
+        this.updatedAt = updatedAt;
+    }
+
+    public String getAccountNumber() {
+        return accountNumber;
+    }
+
+    public void setAccountNumber(String accountNumber) {
+        this.accountNumber = accountNumber;
+    }
+
+    public String getCustomerId() {
+        return customerId;
+    }
+
+    public void setCustomerId(String customerId) {
+        this.customerId = customerId;
+    }
+
+    public String getBranchCode() {
+        return branchCode;
+    }
+
+    public void setBranchCode(String branchCode) {
+        this.branchCode = branchCode;
+    }
+
+    public AccountType getAccountType() {
+        return accountType;
+    }
+
+    public void setAccountType(AccountType accountType) {
+        this.accountType = accountType;
+    }
+
+    public BigDecimal getBalance() {
+        return balance;
+    }
+
+    public void setBalance(BigDecimal balance) {
+        this.balance = balance;
+    }
+
+    public AccountStatus getStatus() {
+        return status;
+    }
+
+    public void setStatus(AccountStatus status) {
+        this.status = status;
+    }
+
+    public LocalDate getOpenedDate() {
+        return openedDate;
+    }
+
+    public void setOpenedDate(LocalDate openedDate) {
+        this.openedDate = openedDate;
+    }
+
+    public String getOwnerEmail() {
+        return ownerEmail;
+    }
+
+    public void setOwnerEmail(String ownerEmail) {
+        this.ownerEmail = ownerEmail;
+    }
+
+    public Instant getUpdatedAt() {
+        return updatedAt;
+    }
+
+    public void setUpdatedAt(Instant updatedAt) {
+        this.updatedAt = updatedAt;
+    }
+}
