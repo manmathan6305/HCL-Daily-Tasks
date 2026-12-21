@@ -1,0 +1,2191 @@
+{
+  "openapi" : "3.0.1",
+  "info" : {
+    "title" : "HCL Books & Smart Banking REST API",
+    "description" : "Day 31 OpenAPI 3.0 specification covering:\n- **Books API** (Hands-On Lab): CRUD, search filters, custom ISBN/copy-count validation, and validation groups.\n- **Smart Banking API** (Project Module): Accounts, nested customer accounts, account ledger transactions, and atomic fund transfers.\n- **RFC 7807 ProblemDetail**: Standardized `400`, `404`, `409`, and `422` error responses with `fieldErrors`.\n",
+    "contact" : {
+      "name" : "HCL Java Full Stack Engineering Track",
+      "url" : "https://api.hcl-banking.local/docs",
+      "email" : "api-support@hcl-banking.local"
+    },
+    "license" : {
+      "name" : "Apache 2.0",
+      "url" : "https://www.apache.org/licenses/LICENSE-2.0"
+    },
+    "version" : "v1.0.0"
+  },
+  "externalDocs" : {
+    "description" : "Day 31 OpenAPI & Swagger Documentation Guide",
+    "url" : "https://swagger.io/specification/"
+  },
+  "servers" : [ {
+    "url" : "http://localhost:8080",
+    "description" : "Local Development Server"
+  }, {
+    "url" : "https://staging.hcl-banking.local",
+    "description" : "Staging Environment"
+  } ],
+  "tags" : [ {
+    "name" : "Smart Banking - Accounts",
+    "description" : "Bank account lifecycle and nested ledger transactions"
+  }, {
+    "name" : "Smart Banking - Customers",
+    "description" : "Customer-scoped account lookups"
+  }, {
+    "name" : "Smart Banking - Transfers",
+    "description" : "Inter-account fund transfers with atomic balance updates"
+  }, {
+    "name" : "Books",
+    "description" : "School Library Books CRUD, filtering, and validation group endpoints"
+  } ],
+  "paths" : {
+    "/api/v1/books/{id}" : {
+      "get" : {
+        "tags" : [ "Books" ],
+        "summary" : "Get book by ID",
+        "description" : "Fetches a single book by its positive numeric identifier.",
+        "operationId" : "getBook",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "description" : "Positive numeric book ID",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "example" : 1
+        } ],
+        "responses" : {
+          "404" : {
+            "description" : "Book not found",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                },
+                "examples" : {
+                  "BookNotFound" : {
+                    "description" : "BookNotFound",
+                    "value" : {
+                      "type" : "https://api.hcl-banking.local/problems/resource-not-found",
+                      "title" : "Resource Not Found",
+                      "status" : 404,
+                      "detail" : "Book not found with id=9999",
+                      "instance" : "/api/v1/books/9999",
+                      "timestamp" : "2026-12-21T04:00:00Z"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "200" : {
+            "description" : "Book found",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/BookResponse"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "Path variable id is non-positive or non-numeric",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                },
+                "examples" : {
+                  "InvalidPathId" : {
+                    "description" : "InvalidPathId",
+                    "value" : {
+                      "type" : "https://api.hcl-banking.local/problems/validation-error",
+                      "title" : "Validation Failed",
+                      "status" : 400,
+                      "detail" : "One or more request fields failed validation.",
+                      "instance" : "/api/v1/books",
+                      "timestamp" : "2026-12-21T04:00:00Z",
+                      "fieldErrors" : [ {
+                        "field" : "isbn",
+                        "rejectedValue" : "978-0134685990",
+                        "message" : "Invalid ISBN-10 or ISBN-13 format or check digit."
+                      } ]
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "put" : {
+        "tags" : [ "Books" ],
+        "summary" : "Replace an existing book",
+        "description" : "Full PUT replacement of a book resource by ID.",
+        "operationId" : "updateBook",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "description" : "Positive numeric book ID",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "example" : 1
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/UpdateBookRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "400" : {
+            "description" : "Validation failed",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                },
+                "examples" : {
+                  "ValidationError" : {
+                    "description" : "ValidationError",
+                    "value" : {
+                      "type" : "https://api.hcl-banking.local/problems/validation-error",
+                      "title" : "Validation Failed",
+                      "status" : 400,
+                      "detail" : "One or more request fields failed validation.",
+                      "instance" : "/api/v1/books",
+                      "timestamp" : "2026-12-21T04:00:00Z",
+                      "fieldErrors" : [ {
+                        "field" : "isbn",
+                        "rejectedValue" : "978-0134685990",
+                        "message" : "Invalid ISBN-10 or ISBN-13 format or check digit."
+                      } ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404" : {
+            "description" : "Book not found",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                },
+                "examples" : {
+                  "BookNotFound" : {
+                    "description" : "BookNotFound",
+                    "value" : {
+                      "type" : "https://api.hcl-banking.local/problems/resource-not-found",
+                      "title" : "Resource Not Found",
+                      "status" : 404,
+                      "detail" : "Book not found with id=9999",
+                      "instance" : "/api/v1/books/9999",
+                      "timestamp" : "2026-12-21T04:00:00Z"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "409" : {
+            "description" : "ISBN belongs to another book",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                },
+                "examples" : {
+                  "DuplicateIsbn" : {
+                    "description" : "DuplicateIsbn",
+                    "value" : {
+                      "type" : "https://api.hcl-banking.local/problems/resource-conflict",
+                      "title" : "Resource Conflict",
+                      "status" : 409,
+                      "detail" : "ISBN already exists: 978-0000000019",
+                      "instance" : "/api/v1/books",
+                      "timestamp" : "2026-12-21T04:00:00Z"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "200" : {
+            "description" : "Book updated",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/BookResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete" : {
+        "tags" : [ "Books" ],
+        "summary" : "Delete a book",
+        "description" : "Deletes a book by ID and returns 204 No Content.",
+        "operationId" : "deleteBook",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "description" : "Positive numeric book ID",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "example" : 1
+        } ],
+        "responses" : {
+          "404" : {
+            "description" : "Book not found",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                },
+                "examples" : {
+                  "BookNotFound" : {
+                    "description" : "BookNotFound",
+                    "value" : {
+                      "type" : "https://api.hcl-banking.local/problems/resource-not-found",
+                      "title" : "Resource Not Found",
+                      "status" : 404,
+                      "detail" : "Book not found with id=9999",
+                      "instance" : "/api/v1/books/9999",
+                      "timestamp" : "2026-12-21T04:00:00Z"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "204" : {
+            "description" : "Book deleted"
+          },
+          "400" : {
+            "description" : "Invalid ID parameter",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch" : {
+        "tags" : [ "Books" ],
+        "summary" : "Partially update a book",
+        "description" : "Updates one or more optional fields (title, category, totalCopies, availableCopies) while keeping remaining fields intact.",
+        "operationId" : "patchBook",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "description" : "Positive numeric book ID",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "example" : 1
+        } ],
+        "requestBody" : {
+          "description" : "Fields to partially update",
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/PatchBookRequest"
+              },
+              "examples" : {
+                "UpdateAvailableCopies" : {
+                  "description" : "UpdateAvailableCopies",
+                  "value" : {
+                    "availableCopies" : 2
+                  }
+                }
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "404" : {
+            "description" : "Book not found",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                },
+                "examples" : {
+                  "BookNotFound" : {
+                    "description" : "BookNotFound",
+                    "value" : {
+                      "type" : "https://api.hcl-banking.local/problems/resource-not-found",
+                      "title" : "Resource Not Found",
+                      "status" : 404,
+                      "detail" : "Book not found with id=9999",
+                      "instance" : "/api/v1/books/9999",
+                      "timestamp" : "2026-12-21T04:00:00Z"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "Empty patch payload or availableCopies > totalCopies",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                },
+                "examples" : {
+                  "InvalidPatch" : {
+                    "description" : "InvalidPatch",
+                    "value" : {
+                      "type" : "https://api.hcl-banking.local/problems/validation-error",
+                      "title" : "Validation Failed",
+                      "status" : 400,
+                      "detail" : "One or more request fields failed validation.",
+                      "instance" : "/api/v1/books",
+                      "timestamp" : "2026-12-21T04:00:00Z",
+                      "fieldErrors" : [ {
+                        "field" : "isbn",
+                        "rejectedValue" : "978-0134685990",
+                        "message" : "Invalid ISBN-10 or ISBN-13 format or check digit."
+                      } ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "200" : {
+            "description" : "Book patched",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/BookResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/books/groups" : {
+      "put" : {
+        "tags" : [ "Books" ],
+        "summary" : "Validate BookGroupRequest with OnUpdate group",
+        "description" : "Demonstrates Bean Validation group OnUpdate where positive id is required.",
+        "operationId" : "validateOnUpdateGroup",
+        "requestBody" : {
+          "description" : "BookGroupRequest with positive id",
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/BookGroupRequest"
+              },
+              "examples" : {
+                "UpdateGroupPayload" : {
+                  "description" : "UpdateGroupPayload",
+                  "value" : {
+                    "id" : 1,
+                    "isbn" : "978-0134685991",
+                    "title" : "Effective Java"
+                  }
+                }
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "400" : {
+            "description" : "OnUpdate validation failed (e.g. id missing or non-positive)",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                },
+                "examples" : {
+                  "OnUpdateGroupError" : {
+                    "description" : "OnUpdateGroupError",
+                    "value" : {
+                      "type" : "https://api.hcl-banking.local/problems/validation-error",
+                      "title" : "Validation Failed",
+                      "status" : 400,
+                      "detail" : "One or more request fields failed validation.",
+                      "instance" : "/api/v1/books",
+                      "timestamp" : "2026-12-21T04:00:00Z",
+                      "fieldErrors" : [ {
+                        "field" : "isbn",
+                        "rejectedValue" : "978-0134685990",
+                        "message" : "Invalid ISBN-10 or ISBN-13 format or check digit."
+                      } ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "200" : {
+            "description" : "OnUpdate group validation passed",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/BookGroupRequest"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post" : {
+        "tags" : [ "Books" ],
+        "summary" : "Validate BookGroupRequest with OnCreate group",
+        "description" : "Demonstrates Bean Validation group OnCreate where id must be omitted (null).",
+        "operationId" : "validateOnCreateGroup",
+        "requestBody" : {
+          "description" : "BookGroupRequest without id",
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/BookGroupRequest"
+              },
+              "examples" : {
+                "CreateGroupPayload" : {
+                  "description" : "CreateGroupPayload",
+                  "value" : {
+                    "isbn" : "978-0134685991",
+                    "title" : "Effective Java"
+                  }
+                }
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "400" : {
+            "description" : "OnCreate validation failed (e.g. id was supplied)",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                },
+                "examples" : {
+                  "OnCreateGroupError" : {
+                    "description" : "OnCreateGroupError",
+                    "value" : {
+                      "type" : "https://api.hcl-banking.local/problems/validation-error",
+                      "title" : "Validation Failed",
+                      "status" : 400,
+                      "detail" : "One or more request fields failed validation.",
+                      "instance" : "/api/v1/books",
+                      "timestamp" : "2026-12-21T04:00:00Z",
+                      "fieldErrors" : [ {
+                        "field" : "isbn",
+                        "rejectedValue" : "978-0134685990",
+                        "message" : "Invalid ISBN-10 or ISBN-13 format or check digit."
+                      } ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "200" : {
+            "description" : "OnCreate group validation passed",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/BookGroupRequest"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/accounts/{accountNumber}" : {
+      "get" : {
+        "tags" : [ "Smart Banking - Accounts" ],
+        "summary" : "Get account by account number",
+        "description" : "Retrieves details for a single Smart Banking account.",
+        "operationId" : "getAccount",
+        "parameters" : [ {
+          "name" : "accountNumber",
+          "in" : "path",
+          "description" : "Account number (ACC + >=5 digits)",
+          "required" : true,
+          "schema" : {
+            "pattern" : "^ACC\\d{5,}$",
+            "type" : "string"
+          },
+          "example" : "ACC10001"
+        } ],
+        "responses" : {
+          "404" : {
+            "description" : "Account not found",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                },
+                "examples" : {
+                  "AccountNotFound" : {
+                    "description" : "AccountNotFound",
+                    "value" : {
+                      "type" : "https://api.hcl-banking.local/problems/resource-not-found",
+                      "title" : "Resource Not Found",
+                      "status" : 404,
+                      "detail" : "Account not found: ACC99999",
+                      "instance" : "/api/v1/accounts/ACC99999",
+                      "timestamp" : "2026-12-21T04:00:00Z"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "200" : {
+            "description" : "Account found",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AccountResponse"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "Malformed accountNumber path variable",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                },
+                "examples" : {
+                  "BadAccountNumber" : {
+                    "description" : "BadAccountNumber",
+                    "value" : {
+                      "type" : "https://api.hcl-banking.local/problems/validation-error",
+                      "title" : "Validation Failed",
+                      "status" : 400,
+                      "detail" : "One or more request fields failed validation.",
+                      "instance" : "/api/v1/accounts",
+                      "timestamp" : "2026-12-21T04:00:00Z",
+                      "fieldErrors" : [ {
+                        "field" : "initialDeposit",
+                        "rejectedValue" : 5000.0,
+                        "message" : "FD accounts require an initialDeposit of at least 10000.00."
+                      } ]
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "put" : {
+        "tags" : [ "Smart Banking - Accounts" ],
+        "summary" : "Replace an existing account",
+        "description" : "Full PUT update of branchCode, accountType, and status.",
+        "operationId" : "updateAccount",
+        "parameters" : [ {
+          "name" : "accountNumber",
+          "in" : "path",
+          "description" : "Account number",
+          "required" : true,
+          "schema" : {
+            "pattern" : "^ACC\\d{5,}$",
+            "type" : "string"
+          },
+          "example" : "ACC10001"
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/UpdateAccountRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "404" : {
+            "description" : "Account not found",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                },
+                "examples" : {
+                  "AccountNotFound" : {
+                    "description" : "AccountNotFound",
+                    "value" : {
+                      "type" : "https://api.hcl-banking.local/problems/resource-not-found",
+                      "title" : "Resource Not Found",
+                      "status" : 404,
+                      "detail" : "Account not found: ACC99999",
+                      "instance" : "/api/v1/accounts/ACC99999",
+                      "timestamp" : "2026-12-21T04:00:00Z"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "200" : {
+            "description" : "Account replaced",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AccountResponse"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "Validation failure",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete" : {
+        "tags" : [ "Smart Banking - Accounts" ],
+        "summary" : "Delete a zero-balance account",
+        "description" : "Deletes an account if its balance is zero.",
+        "operationId" : "deleteAccount",
+        "parameters" : [ {
+          "name" : "accountNumber",
+          "in" : "path",
+          "description" : "Account number",
+          "required" : true,
+          "schema" : {
+            "pattern" : "^ACC\\d{5,}$",
+            "type" : "string"
+          },
+          "example" : "ACC10004"
+        } ],
+        "responses" : {
+          "404" : {
+            "description" : "Account not found",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                },
+                "examples" : {
+                  "AccountNotFound" : {
+                    "description" : "AccountNotFound",
+                    "value" : {
+                      "type" : "https://api.hcl-banking.local/problems/resource-not-found",
+                      "title" : "Resource Not Found",
+                      "status" : 404,
+                      "detail" : "Account not found: ACC99999",
+                      "instance" : "/api/v1/accounts/ACC99999",
+                      "timestamp" : "2026-12-21T04:00:00Z"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "422" : {
+            "description" : "Cannot delete account with positive balance",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                },
+                "examples" : {
+                  "NonZeroBalance" : {
+                    "description" : "NonZeroBalance",
+                    "value" : {
+                      "type" : "https://api.hcl-banking.local/problems/business-rule-violation",
+                      "title" : "Business Rule Violation",
+                      "status" : 422,
+                      "detail" : "Insufficient funds in account ACC10001 for debit of 900000.00",
+                      "instance" : "/api/v1/accounts/ACC10001/transactions",
+                      "timestamp" : "2026-12-21T04:00:00Z"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "Invalid accountNumber format",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "204" : {
+            "description" : "Account deleted"
+          }
+        }
+      },
+      "patch" : {
+        "tags" : [ "Smart Banking - Accounts" ],
+        "summary" : "Partially update an account",
+        "description" : "Updates branchCode and/or status; closing requires a zero balance.",
+        "operationId" : "patchAccount",
+        "parameters" : [ {
+          "name" : "accountNumber",
+          "in" : "path",
+          "description" : "Account number",
+          "required" : true,
+          "schema" : {
+            "pattern" : "^ACC\\d{5,}$",
+            "type" : "string"
+          },
+          "example" : "ACC10001"
+        } ],
+        "requestBody" : {
+          "description" : "Partial fields to update",
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/PatchAccountRequest"
+              },
+              "examples" : {
+                "MoveBranch" : {
+                  "description" : "MoveBranch",
+                  "value" : {
+                    "branchCode" : "BR002"
+                  }
+                }
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "Account patched",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AccountResponse"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "Empty patch or invalid branchCode",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "404" : {
+            "description" : "Account not found",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                },
+                "examples" : {
+                  "AccountNotFound" : {
+                    "description" : "AccountNotFound",
+                    "value" : {
+                      "type" : "https://api.hcl-banking.local/problems/resource-not-found",
+                      "title" : "Resource Not Found",
+                      "status" : 404,
+                      "detail" : "Account not found: ACC99999",
+                      "instance" : "/api/v1/accounts/ACC99999",
+                      "timestamp" : "2026-12-21T04:00:00Z"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "422" : {
+            "description" : "Cannot close account with non-zero balance",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                },
+                "examples" : {
+                  "CloseNonZeroError" : {
+                    "description" : "CloseNonZeroError",
+                    "value" : {
+                      "type" : "https://api.hcl-banking.local/problems/business-rule-violation",
+                      "title" : "Business Rule Violation",
+                      "status" : 422,
+                      "detail" : "Insufficient funds in account ACC10001 for debit of 900000.00",
+                      "instance" : "/api/v1/accounts/ACC10001/transactions",
+                      "timestamp" : "2026-12-21T04:00:00Z"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/transfers" : {
+      "post" : {
+        "tags" : [ "Smart Banking - Transfers" ],
+        "summary" : "Execute an inter-account fund transfer",
+        "description" : "Atomically debits sourceAccountNumber and credits destinationAccountNumber, rejecting self-transfers via @DistinctTransferAccounts.",
+        "operationId" : "executeTransfer",
+        "requestBody" : {
+          "description" : "Fund transfer payload",
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/TransferRequest"
+              },
+              "examples" : {
+                "SavingsSweep" : {
+                  "description" : "SavingsSweep",
+                  "value" : {
+                    "sourceAccountNumber" : "ACC10001",
+                    "destinationAccountNumber" : "ACC10003",
+                    "amount" : 5000.0,
+                    "remarks" : "Monthly savings sweep"
+                  }
+                }
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "400" : {
+            "description" : "Validation error (e.g. same source and destination account)",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                },
+                "examples" : {
+                  "SameAccountError" : {
+                    "description" : "SameAccountError",
+                    "value" : {
+                      "type" : "https://api.hcl-banking.local/problems/validation-error",
+                      "title" : "Validation Failed",
+                      "status" : 400,
+                      "detail" : "One or more request fields failed validation.",
+                      "instance" : "/api/v1/transfers",
+                      "timestamp" : "2026-12-21T04:00:00Z",
+                      "fieldErrors" : [ {
+                        "field" : "destinationAccountNumber",
+                        "rejectedValue" : null,
+                        "message" : "Destination account must differ from source account."
+                      } ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "201" : {
+            "description" : "Transfer completed",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/TransferResponse"
+                }
+              }
+            }
+          },
+          "422" : {
+            "description" : "Inactive account or insufficient balance",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                },
+                "examples" : {
+                  "InsufficientFunds" : {
+                    "description" : "InsufficientFunds",
+                    "value" : {
+                      "type" : "https://api.hcl-banking.local/problems/business-rule-violation",
+                      "title" : "Business Rule Violation",
+                      "status" : 422,
+                      "detail" : "Insufficient funds in account ACC10001 for debit of 900000.00",
+                      "instance" : "/api/v1/accounts/ACC10001/transactions",
+                      "timestamp" : "2026-12-21T04:00:00Z"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404" : {
+            "description" : "Source or destination account not found",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                },
+                "examples" : {
+                  "AccountNotFound" : {
+                    "description" : "AccountNotFound",
+                    "value" : {
+                      "type" : "https://api.hcl-banking.local/problems/resource-not-found",
+                      "title" : "Resource Not Found",
+                      "status" : 404,
+                      "detail" : "Account not found: ACC99999",
+                      "instance" : "/api/v1/accounts/ACC99999",
+                      "timestamp" : "2026-12-21T04:00:00Z"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/books" : {
+      "get" : {
+        "tags" : [ "Books" ],
+        "summary" : "List or search books",
+        "description" : "Returns all library books, optionally filtered by case-insensitive title substring or category.",
+        "operationId" : "listBooks",
+        "parameters" : [ {
+          "name" : "title",
+          "in" : "query",
+          "description" : "Optional case-insensitive title search substring (2-80 chars)",
+          "required" : false,
+          "schema" : {
+            "maxLength" : 80,
+            "minLength" : 2,
+            "type" : "string"
+          },
+          "example" : "Java"
+        }, {
+          "name" : "category",
+          "in" : "query",
+          "description" : "Optional exact category filter (2-40 chars)",
+          "required" : false,
+          "schema" : {
+            "maxLength" : 40,
+            "minLength" : 2,
+            "type" : "string"
+          },
+          "example" : "Spring"
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "Books retrieved successfully",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/BookResponse"
+                  }
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "Invalid query filter length",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                },
+                "examples" : {
+                  "InvalidTitleFilter" : {
+                    "description" : "InvalidTitleFilter",
+                    "value" : {
+                      "type" : "https://api.hcl-banking.local/problems/validation-error",
+                      "title" : "Validation Failed",
+                      "status" : 400,
+                      "detail" : "One or more request fields failed validation.",
+                      "instance" : "/api/v1/books",
+                      "timestamp" : "2026-12-21T04:00:00Z",
+                      "fieldErrors" : [ {
+                        "field" : "isbn",
+                        "rejectedValue" : "978-0134685990",
+                        "message" : "Invalid ISBN-10 or ISBN-13 format or check digit."
+                      } ]
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post" : {
+        "tags" : [ "Books" ],
+        "summary" : "Register a new book",
+        "description" : "Creates a new book after verifying ISBN-10/13 checksum (@ValidIsbn) and copy count consistency (@ValidCopyCounts).",
+        "operationId" : "createBook",
+        "requestBody" : {
+          "description" : "Book payload to create",
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/CreateBookRequest"
+              },
+              "examples" : {
+                "EffectiveJava" : {
+                  "description" : "EffectiveJava",
+                  "value" : {
+                    "isbn" : "978-0134685991",
+                    "title" : "Effective Java",
+                    "author" : "Joshua Bloch",
+                    "category" : "Java",
+                    "totalCopies" : 5,
+                    "availableCopies" : 4,
+                    "publisherEmail" : "books@addisonwesley.com",
+                    "nextAuditDate" : "2028-05-01"
+                  }
+                }
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "description" : "Book created",
+            "headers" : {
+              "Location" : {
+                "description" : "URI of the newly created book",
+                "style" : "simple",
+                "schema" : {
+                  "type" : "string"
+                }
+              }
+            },
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/BookResponse"
+                }
+              }
+            }
+          },
+          "409" : {
+            "description" : "Duplicate ISBN already exists",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                },
+                "examples" : {
+                  "DuplicateIsbn" : {
+                    "description" : "DuplicateIsbn",
+                    "value" : {
+                      "type" : "https://api.hcl-banking.local/problems/resource-conflict",
+                      "title" : "Resource Conflict",
+                      "status" : 409,
+                      "detail" : "ISBN already exists: 978-0000000019",
+                      "instance" : "/api/v1/books",
+                      "timestamp" : "2026-12-21T04:00:00Z"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "Validation failed (invalid ISBN, copy count mismatch, or malformed JSON)",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                },
+                "examples" : {
+                  "ValidationError" : {
+                    "description" : "ValidationError",
+                    "value" : {
+                      "type" : "https://api.hcl-banking.local/problems/validation-error",
+                      "title" : "Validation Failed",
+                      "status" : 400,
+                      "detail" : "One or more request fields failed validation.",
+                      "instance" : "/api/v1/books",
+                      "timestamp" : "2026-12-21T04:00:00Z",
+                      "fieldErrors" : [ {
+                        "field" : "isbn",
+                        "rejectedValue" : "978-0134685990",
+                        "message" : "Invalid ISBN-10 or ISBN-13 format or check digit."
+                      } ]
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/accounts" : {
+      "get" : {
+        "tags" : [ "Smart Banking - Accounts" ],
+        "summary" : "List or filter bank accounts",
+        "description" : "Returns all bank accounts matching optional customerId, branchCode, accountType, and status filters.",
+        "operationId" : "listAccounts",
+        "parameters" : [ {
+          "name" : "customerId",
+          "in" : "query",
+          "description" : "Optional customer ID filter",
+          "required" : false,
+          "schema" : {
+            "pattern" : "^CUST\\d{3,6}$",
+            "type" : "string"
+          },
+          "example" : "CUST001"
+        }, {
+          "name" : "branchCode",
+          "in" : "query",
+          "description" : "Optional branch code filter",
+          "required" : false,
+          "schema" : {
+            "pattern" : "^BR\\d{3}$",
+            "type" : "string"
+          },
+          "example" : "BR001"
+        }, {
+          "name" : "accountType",
+          "in" : "query",
+          "description" : "Optional account product type",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "enum" : [ "SAVINGS", "CURRENT", "SALARY", "FD" ]
+          },
+          "example" : "SAVINGS"
+        }, {
+          "name" : "status",
+          "in" : "query",
+          "description" : "Optional operational status",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "enum" : [ "ACTIVE", "DORMANT", "FROZEN", "CLOSED" ]
+          },
+          "example" : "ACTIVE"
+        } ],
+        "responses" : {
+          "400" : {
+            "description" : "Invalid query parameter format",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                },
+                "examples" : {
+                  "InvalidFilter" : {
+                    "description" : "InvalidFilter",
+                    "value" : {
+                      "type" : "https://api.hcl-banking.local/problems/validation-error",
+                      "title" : "Validation Failed",
+                      "status" : 400,
+                      "detail" : "One or more request fields failed validation.",
+                      "instance" : "/api/v1/accounts",
+                      "timestamp" : "2026-12-21T04:00:00Z",
+                      "fieldErrors" : [ {
+                        "field" : "initialDeposit",
+                        "rejectedValue" : 5000.0,
+                        "message" : "FD accounts require an initialDeposit of at least 10000.00."
+                      } ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "200" : {
+            "description" : "Accounts retrieved",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/AccountResponse"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post" : {
+        "tags" : [ "Smart Banking - Accounts" ],
+        "summary" : "Open a new bank account",
+        "description" : "Creates a new account after enforcing product-specific minimum opening deposits via @ValidAccountOpening.",
+        "operationId" : "createAccount",
+        "requestBody" : {
+          "description" : "Account opening request",
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/CreateAccountRequest"
+              },
+              "examples" : {
+                "FixedDeposit" : {
+                  "description" : "FixedDeposit",
+                  "value" : {
+                    "customerId" : "CUST009",
+                    "branchCode" : "BR001",
+                    "accountType" : "FD",
+                    "initialDeposit" : 25000.0,
+                    "ownerEmail" : "priya.iyer@hclbank.local"
+                  }
+                },
+                "SavingsAccount" : {
+                  "description" : "SavingsAccount",
+                  "value" : {
+                    "customerId" : "CUST010",
+                    "branchCode" : "BR002",
+                    "accountType" : "SAVINGS",
+                    "initialDeposit" : 1500.0,
+                    "ownerEmail" : "arjun.menon@hclbank.local"
+                  }
+                }
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "400" : {
+            "description" : "Validation error or minimum deposit not met",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                },
+                "examples" : {
+                  "MinimumDepositError" : {
+                    "description" : "MinimumDepositError",
+                    "value" : {
+                      "type" : "https://api.hcl-banking.local/problems/validation-error",
+                      "title" : "Validation Failed",
+                      "status" : 400,
+                      "detail" : "One or more request fields failed validation.",
+                      "instance" : "/api/v1/accounts",
+                      "timestamp" : "2026-12-21T04:00:00Z",
+                      "fieldErrors" : [ {
+                        "field" : "initialDeposit",
+                        "rejectedValue" : 5000.0,
+                        "message" : "FD accounts require an initialDeposit of at least 10000.00."
+                      } ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "201" : {
+            "description" : "Account opened",
+            "headers" : {
+              "Location" : {
+                "description" : "URI of the created account",
+                "style" : "simple",
+                "schema" : {
+                  "type" : "string"
+                }
+              }
+            },
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AccountResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/accounts/{accountNumber}/transactions" : {
+      "get" : {
+        "tags" : [ "Smart Banking - Accounts" ],
+        "summary" : "List account ledger transactions",
+        "description" : "Returns chronological transactions for an account, optionally filtered by txnType and channel.",
+        "operationId" : "listAccountTransactions",
+        "parameters" : [ {
+          "name" : "accountNumber",
+          "in" : "path",
+          "description" : "Account number",
+          "required" : true,
+          "schema" : {
+            "pattern" : "^ACC\\d{5,}$",
+            "type" : "string"
+          },
+          "example" : "ACC10001"
+        }, {
+          "name" : "txnType",
+          "in" : "query",
+          "description" : "Optional transaction type filter",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "enum" : [ "CREDIT", "DEBIT" ]
+          },
+          "example" : "CREDIT"
+        }, {
+          "name" : "channel",
+          "in" : "query",
+          "description" : "Optional payment channel filter",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "enum" : [ "ATM", "UPI", "NEFT", "IMPS", "BRANCH", "TRANSFER" ]
+          },
+          "example" : "NEFT"
+        } ],
+        "responses" : {
+          "400" : {
+            "description" : "Invalid accountNumber or query filter",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "404" : {
+            "description" : "Account not found",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                },
+                "examples" : {
+                  "AccountNotFound" : {
+                    "description" : "AccountNotFound",
+                    "value" : {
+                      "type" : "https://api.hcl-banking.local/problems/resource-not-found",
+                      "title" : "Resource Not Found",
+                      "status" : 404,
+                      "detail" : "Account not found: ACC99999",
+                      "instance" : "/api/v1/accounts/ACC99999",
+                      "timestamp" : "2026-12-21T04:00:00Z"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "200" : {
+            "description" : "Transactions retrieved",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/TransactionResponse"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post" : {
+        "tags" : [ "Smart Banking - Accounts" ],
+        "summary" : "Post a transaction to an account",
+        "description" : "Records a CREDIT or DEBIT entry on an ACTIVE account and updates the ledger balance.",
+        "operationId" : "recordTransaction",
+        "parameters" : [ {
+          "name" : "accountNumber",
+          "in" : "path",
+          "description" : "Account number",
+          "required" : true,
+          "schema" : {
+            "pattern" : "^ACC\\d{5,}$",
+            "type" : "string"
+          },
+          "example" : "ACC10001"
+        } ],
+        "requestBody" : {
+          "description" : "Transaction request",
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/CreateTransactionRequest"
+              },
+              "examples" : {
+                "UpiDebit" : {
+                  "description" : "UpiDebit",
+                  "value" : {
+                    "txnType" : "DEBIT",
+                    "channel" : "UPI",
+                    "amount" : 2500.0,
+                    "description" : "Utility bill payment"
+                  }
+                }
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "404" : {
+            "description" : "Account not found",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                },
+                "examples" : {
+                  "AccountNotFound" : {
+                    "description" : "AccountNotFound",
+                    "value" : {
+                      "type" : "https://api.hcl-banking.local/problems/resource-not-found",
+                      "title" : "Resource Not Found",
+                      "status" : 404,
+                      "detail" : "Account not found: ACC99999",
+                      "instance" : "/api/v1/accounts/ACC99999",
+                      "timestamp" : "2026-12-21T04:00:00Z"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "Invalid payload or negative/zero amount",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "201" : {
+            "description" : "Transaction posted",
+            "headers" : {
+              "Location" : {
+                "description" : "URI of the recorded transaction",
+                "style" : "simple",
+                "schema" : {
+                  "type" : "string"
+                }
+              }
+            },
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/TransactionResponse"
+                }
+              }
+            }
+          },
+          "422" : {
+            "description" : "Dormant/frozen account or insufficient funds",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                },
+                "examples" : {
+                  "OverdraftOrDormant" : {
+                    "description" : "OverdraftOrDormant",
+                    "value" : {
+                      "type" : "https://api.hcl-banking.local/problems/business-rule-violation",
+                      "title" : "Business Rule Violation",
+                      "status" : 422,
+                      "detail" : "Insufficient funds in account ACC10001 for debit of 900000.00",
+                      "instance" : "/api/v1/accounts/ACC10001/transactions",
+                      "timestamp" : "2026-12-21T04:00:00Z"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/customers/{customerId}/accounts" : {
+      "get" : {
+        "tags" : [ "Smart Banking - Customers" ],
+        "summary" : "List accounts owned by a customer",
+        "description" : "Returns all Smart Banking accounts belonging to the given customerId, optionally filtered by status.",
+        "operationId" : "listCustomerAccounts",
+        "parameters" : [ {
+          "name" : "customerId",
+          "in" : "path",
+          "description" : "Customer identifier (CUST + 3-6 digits)",
+          "required" : true,
+          "schema" : {
+            "pattern" : "^CUST\\d{3,6}$",
+            "type" : "string"
+          },
+          "example" : "CUST001"
+        }, {
+          "name" : "status",
+          "in" : "query",
+          "description" : "Optional operational status filter",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "enum" : [ "ACTIVE", "DORMANT", "FROZEN", "CLOSED" ]
+          },
+          "example" : "ACTIVE"
+        } ],
+        "responses" : {
+          "404" : {
+            "description" : "Customer has no accounts",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                },
+                "examples" : {
+                  "CustomerNotFound" : {
+                    "description" : "CustomerNotFound",
+                    "value" : {
+                      "type" : "https://api.hcl-banking.local/problems/resource-not-found",
+                      "title" : "Resource Not Found",
+                      "status" : 404,
+                      "detail" : "Account not found: ACC99999",
+                      "instance" : "/api/v1/accounts/ACC99999",
+                      "timestamp" : "2026-12-21T04:00:00Z"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "200" : {
+            "description" : "Customer accounts retrieved",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/AccountResponse"
+                  }
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "Invalid customerId pattern",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                },
+                "examples" : {
+                  "InvalidCustomerId" : {
+                    "description" : "InvalidCustomerId",
+                    "value" : {
+                      "type" : "https://api.hcl-banking.local/problems/validation-error",
+                      "title" : "Validation Failed",
+                      "status" : 400,
+                      "detail" : "One or more request fields failed validation.",
+                      "instance" : "/api/v1/accounts",
+                      "timestamp" : "2026-12-21T04:00:00Z",
+                      "fieldErrors" : [ {
+                        "field" : "initialDeposit",
+                        "rejectedValue" : 5000.0,
+                        "message" : "FD accounts require an initialDeposit of at least 10000.00."
+                      } ]
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components" : {
+    "schemas" : {
+      "UpdateBookRequest" : {
+        "required" : [ "author", "availableCopies", "category", "isbn", "title", "totalCopies" ],
+        "type" : "object",
+        "properties" : {
+          "isbn" : {
+            "type" : "string",
+            "description" : "Valid ISBN-10 or ISBN-13",
+            "example" : "978-0134685991"
+          },
+          "title" : {
+            "maxLength" : 120,
+            "minLength" : 2,
+            "type" : "string",
+            "description" : "Book title",
+            "example" : "Effective Java (3rd Edition)"
+          },
+          "author" : {
+            "maxLength" : 80,
+            "minLength" : 2,
+            "type" : "string",
+            "description" : "Author name",
+            "example" : "Joshua Bloch"
+          },
+          "category" : {
+            "maxLength" : 40,
+            "minLength" : 2,
+            "type" : "string",
+            "description" : "Catalog category",
+            "example" : "Java"
+          },
+          "totalCopies" : {
+            "type" : "integer",
+            "description" : "Total inventory copies (> 0)",
+            "format" : "int32",
+            "example" : 6
+          },
+          "availableCopies" : {
+            "minimum" : 0,
+            "type" : "integer",
+            "description" : "Available copies (<= totalCopies)",
+            "format" : "int32",
+            "example" : 5
+          },
+          "publisherEmail" : {
+            "type" : "string",
+            "description" : "Publisher email",
+            "example" : "editorial@addisonwesley.com"
+          },
+          "nextAuditDate" : {
+            "type" : "string",
+            "description" : "Next audit date (must be in the future)",
+            "format" : "date",
+            "example" : "2028-09-15"
+          }
+        },
+        "description" : "Full replacement payload for updating an existing book"
+      },
+      "ProblemDetail" : {
+        "type" : "object",
+        "properties" : {
+          "type" : {
+            "type" : "string",
+            "format" : "uri"
+          },
+          "title" : {
+            "type" : "string"
+          },
+          "status" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "detail" : {
+            "type" : "string"
+          },
+          "instance" : {
+            "type" : "string",
+            "format" : "uri"
+          },
+          "properties" : {
+            "type" : "object",
+            "additionalProperties" : {
+              "type" : "object"
+            }
+          }
+        }
+      },
+      "BookResponse" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "integer",
+            "description" : "Unique book identifier",
+            "format" : "int64",
+            "example" : 1
+          },
+          "isbn" : {
+            "type" : "string",
+            "description" : "ISBN-10 or ISBN-13",
+            "example" : "978-0000000019"
+          },
+          "title" : {
+            "type" : "string",
+            "description" : "Book title",
+            "example" : "Java Platform Handbook"
+          },
+          "author" : {
+            "type" : "string",
+            "description" : "Primary author",
+            "example" : "A. Narayanan"
+          },
+          "category" : {
+            "type" : "string",
+            "description" : "Catalog category",
+            "example" : "Java"
+          },
+          "totalCopies" : {
+            "type" : "integer",
+            "description" : "Total copies owned",
+            "format" : "int32",
+            "example" : 5
+          },
+          "availableCopies" : {
+            "type" : "integer",
+            "description" : "Copies currently available to borrow",
+            "format" : "int32",
+            "example" : 3
+          },
+          "available" : {
+            "type" : "boolean",
+            "description" : "Computed availability flag (availableCopies > 0)",
+            "example" : true
+          },
+          "publisherEmail" : {
+            "type" : "string",
+            "description" : "Publisher contact email",
+            "example" : "editorial@hclpress.local"
+          },
+          "nextAuditDate" : {
+            "type" : "string",
+            "description" : "Scheduled next audit date",
+            "format" : "date",
+            "example" : "2027-06-01"
+          }
+        },
+        "description" : "Book resource representation returned by the API"
+      },
+      "BookGroupRequest" : {
+        "required" : [ "id", "isbn", "title" ],
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "integer",
+            "description" : "Book ID (must be omitted on OnCreate, required and positive on OnUpdate)",
+            "format" : "int64",
+            "example" : 1
+          },
+          "isbn" : {
+            "type" : "string",
+            "description" : "Valid ISBN-10 or ISBN-13",
+            "example" : "978-0134685991"
+          },
+          "title" : {
+            "maxLength" : 120,
+            "minLength" : 2,
+            "type" : "string",
+            "description" : "Book title",
+            "example" : "Effective Java"
+          }
+        },
+        "description" : "Book DTO demonstrating Bean Validation groups (OnCreate rejects id, OnUpdate requires id)"
+      },
+      "UpdateAccountRequest" : {
+        "required" : [ "accountType", "branchCode", "status" ],
+        "type" : "object",
+        "properties" : {
+          "branchCode" : {
+            "pattern" : "^BR\\d{3}$",
+            "type" : "string",
+            "description" : "Home branch code",
+            "example" : "BR002"
+          },
+          "accountType" : {
+            "type" : "string",
+            "description" : "Account type",
+            "example" : "SAVINGS",
+            "enum" : [ "SAVINGS", "CURRENT", "SALARY", "FD" ]
+          },
+          "status" : {
+            "type" : "string",
+            "description" : "Operational status",
+            "example" : "ACTIVE",
+            "enum" : [ "ACTIVE", "DORMANT", "FROZEN", "CLOSED" ]
+          }
+        },
+        "description" : "Full PUT replacement payload for an existing bank account"
+      },
+      "AccountResponse" : {
+        "type" : "object",
+        "properties" : {
+          "accountNumber" : {
+            "type" : "string",
+            "description" : "Unique account number",
+            "example" : "ACC10001"
+          },
+          "customerId" : {
+            "type" : "string",
+            "description" : "Owning customer ID",
+            "example" : "CUST001"
+          },
+          "branchCode" : {
+            "type" : "string",
+            "description" : "Home branch code",
+            "example" : "BR001"
+          },
+          "accountType" : {
+            "type" : "string",
+            "description" : "Account product type",
+            "example" : "SAVINGS",
+            "enum" : [ "SAVINGS", "CURRENT", "SALARY", "FD" ]
+          },
+          "balance" : {
+            "type" : "number",
+            "description" : "Current ledger balance",
+            "example" : 125000.0
+          },
+          "status" : {
+            "type" : "string",
+            "description" : "Operational status",
+            "example" : "ACTIVE",
+            "enum" : [ "ACTIVE", "DORMANT", "FROZEN", "CLOSED" ]
+          },
+          "openedDate" : {
+            "type" : "string",
+            "description" : "Account opening date",
+            "format" : "date",
+            "example" : "2024-03-15"
+          },
+          "ownerEmail" : {
+            "type" : "string",
+            "description" : "Registered owner email",
+            "example" : "ananya.rao@hclbank.local"
+          }
+        },
+        "description" : "Bank account summary response"
+      },
+      "TransferRequest" : {
+        "required" : [ "amount", "destinationAccountNumber", "remarks", "sourceAccountNumber" ],
+        "type" : "object",
+        "properties" : {
+          "sourceAccountNumber" : {
+            "pattern" : "^ACC\\d{5,}$",
+            "type" : "string",
+            "description" : "Source account number (ACC + >= 5 digits)",
+            "example" : "ACC10001"
+          },
+          "destinationAccountNumber" : {
+            "pattern" : "^ACC\\d{5,}$",
+            "type" : "string",
+            "description" : "Destination account number (must differ from source)",
+            "example" : "ACC10003"
+          },
+          "amount" : {
+            "minimum" : 1.0,
+            "exclusiveMinimum" : false,
+            "type" : "number",
+            "description" : "Transfer amount (>= 1.00)",
+            "example" : 5000.0
+          },
+          "remarks" : {
+            "maxLength" : 140,
+            "minLength" : 3,
+            "type" : "string",
+            "description" : "Transfer remarks (3-140 chars)",
+            "example" : "Monthly savings sweep"
+          }
+        },
+        "description" : "Request payload for an atomic inter-account fund transfer"
+      },
+      "TransferResponse" : {
+        "type" : "object",
+        "properties" : {
+          "transferReference" : {
+            "type" : "string",
+            "description" : "Unique transfer reference",
+            "example" : "TRF9001"
+          },
+          "sourceAccountNumber" : {
+            "type" : "string",
+            "description" : "Debited source account",
+            "example" : "ACC10001"
+          },
+          "destinationAccountNumber" : {
+            "type" : "string",
+            "description" : "Credited destination account",
+            "example" : "ACC10003"
+          },
+          "amount" : {
+            "type" : "number",
+            "description" : "Transferred amount",
+            "example" : 5000.0
+          },
+          "sourceBalanceAfter" : {
+            "type" : "number",
+            "description" : "Source account balance after transfer",
+            "example" : 120000.0
+          },
+          "destinationBalanceAfter" : {
+            "type" : "number",
+            "description" : "Destination account balance after transfer",
+            "example" : 87000.5
+          },
+          "timestamp" : {
+            "type" : "string",
+            "description" : "UTC completion timestamp",
+            "format" : "date-time",
+            "example" : "2026-12-21T04:05:00Z"
+          },
+          "remarks" : {
+            "type" : "string",
+            "description" : "Transfer remarks",
+            "example" : "Monthly savings sweep"
+          }
+        },
+        "description" : "Fund transfer confirmation response"
+      },
+      "CreateBookRequest" : {
+        "required" : [ "author", "availableCopies", "category", "isbn", "title", "totalCopies" ],
+        "type" : "object",
+        "properties" : {
+          "isbn" : {
+            "type" : "string",
+            "description" : "Valid ISBN-10 or ISBN-13 with check digit",
+            "example" : "978-0134685991"
+          },
+          "title" : {
+            "maxLength" : 120,
+            "minLength" : 2,
+            "type" : "string",
+            "description" : "Book title (2-120 chars)",
+            "example" : "Effective Java"
+          },
+          "author" : {
+            "maxLength" : 80,
+            "minLength" : 2,
+            "type" : "string",
+            "description" : "Primary author name (2-80 chars)",
+            "example" : "Joshua Bloch"
+          },
+          "category" : {
+            "maxLength" : 40,
+            "minLength" : 2,
+            "type" : "string",
+            "description" : "Catalog category (2-40 chars)",
+            "example" : "Java"
+          },
+          "totalCopies" : {
+            "type" : "integer",
+            "description" : "Total inventory copies (> 0)",
+            "format" : "int32",
+            "example" : 5
+          },
+          "availableCopies" : {
+            "minimum" : 0,
+            "type" : "integer",
+            "description" : "Currently available copies (0 <= availableCopies <= totalCopies)",
+            "format" : "int32",
+            "example" : 4
+          },
+          "publisherEmail" : {
+            "type" : "string",
+            "description" : "Publisher contact email",
+            "example" : "books@addisonwesley.com"
+          },
+          "nextAuditDate" : {
+            "type" : "string",
+            "description" : "Next scheduled physical audit date (must be in the future)",
+            "format" : "date",
+            "example" : "2028-05-01"
+          }
+        },
+        "description" : "Request payload for registering a new book in the library catalog"
+      },
+      "CreateAccountRequest" : {
+        "required" : [ "accountType", "branchCode", "customerId", "initialDeposit", "ownerEmail" ],
+        "type" : "object",
+        "properties" : {
+          "customerId" : {
+            "pattern" : "^CUST\\d{3,6}$",
+            "type" : "string",
+            "description" : "Customer identifier (CUST + 3-6 digits)",
+            "example" : "CUST009"
+          },
+          "branchCode" : {
+            "pattern" : "^BR\\d{3}$",
+            "type" : "string",
+            "description" : "Home branch code (BR + 3 digits)",
+            "example" : "BR001"
+          },
+          "accountType" : {
+            "type" : "string",
+            "description" : "Account product type (minimums: SAVINGS 500, CURRENT 5000, SALARY 0, FD 10000)",
+            "example" : "FD",
+            "enum" : [ "SAVINGS", "CURRENT", "SALARY", "FD" ]
+          },
+          "initialDeposit" : {
+            "minimum" : 0.0,
+            "exclusiveMinimum" : false,
+            "type" : "number",
+            "description" : "Opening deposit amount",
+            "example" : 25000.0
+          },
+          "ownerEmail" : {
+            "type" : "string",
+            "description" : "Account holder notification email",
+            "example" : "priya.iyer@hclbank.local"
+          }
+        },
+        "description" : "Request payload to open a new Smart Banking account"
+      },
+      "CreateTransactionRequest" : {
+        "required" : [ "amount", "channel", "description", "txnType" ],
+        "type" : "object",
+        "properties" : {
+          "txnType" : {
+            "type" : "string",
+            "description" : "Transaction direction",
+            "example" : "DEBIT",
+            "enum" : [ "CREDIT", "DEBIT" ]
+          },
+          "channel" : {
+            "type" : "string",
+            "description" : "Payment channel",
+            "example" : "UPI",
+            "enum" : [ "ATM", "UPI", "NEFT", "IMPS", "BRANCH", "TRANSFER" ]
+          },
+          "amount" : {
+            "minimum" : 0.01,
+            "exclusiveMinimum" : false,
+            "type" : "number",
+            "description" : "Positive monetary amount (>= 0.01)",
+            "example" : 2500.0
+          },
+          "description" : {
+            "maxLength" : 140,
+            "minLength" : 3,
+            "type" : "string",
+            "description" : "Transaction narration (3-140 chars)",
+            "example" : "Utility bill payment"
+          }
+        },
+        "description" : "Request payload to post a CREDIT or DEBIT ledger entry on an account"
+      },
+      "TransactionResponse" : {
+        "type" : "object",
+        "properties" : {
+          "transactionId" : {
+            "type" : "string",
+            "description" : "Unique transaction ID",
+            "example" : "TXN5001"
+          },
+          "accountNumber" : {
+            "type" : "string",
+            "description" : "Account number",
+            "example" : "ACC10001"
+          },
+          "txnType" : {
+            "type" : "string",
+            "description" : "CREDIT or DEBIT",
+            "example" : "CREDIT",
+            "enum" : [ "CREDIT", "DEBIT" ]
+          },
+          "channel" : {
+            "type" : "string",
+            "description" : "Channel used",
+            "example" : "NEFT",
+            "enum" : [ "ATM", "UPI", "NEFT", "IMPS", "BRANCH", "TRANSFER" ]
+          },
+          "amount" : {
+            "type" : "number",
+            "description" : "Transaction amount",
+            "example" : 25000.0
+          },
+          "balanceAfter" : {
+            "type" : "number",
+            "description" : "Running balance after posting",
+            "example" : 125000.0
+          },
+          "txnTimestamp" : {
+            "type" : "string",
+            "description" : "UTC posting timestamp",
+            "format" : "date-time",
+            "example" : "2026-12-10T09:15:00Z"
+          },
+          "description" : {
+            "type" : "string",
+            "description" : "Transaction narration",
+            "example" : "Monthly salary credit"
+          }
+        },
+        "description" : "Account ledger transaction response"
+      },
+      "PatchBookRequest" : {
+        "type" : "object",
+        "properties" : {
+          "title" : {
+            "maxLength" : 120,
+            "minLength" : 2,
+            "type" : "string",
+            "description" : "Updated book title",
+            "example" : "Java Platform Handbook (Revised)"
+          },
+          "category" : {
+            "maxLength" : 40,
+            "minLength" : 2,
+            "type" : "string",
+            "description" : "Updated category",
+            "example" : "Core Java"
+          },
+          "totalCopies" : {
+            "type" : "integer",
+            "description" : "Updated total copies",
+            "format" : "int32",
+            "example" : 8
+          },
+          "availableCopies" : {
+            "minimum" : 0,
+            "type" : "integer",
+            "description" : "Updated available copies",
+            "format" : "int32",
+            "example" : 2
+          }
+        },
+        "description" : "Partial update payload for a book; omitted fields remain unchanged"
+      },
+      "PatchAccountRequest" : {
+        "type" : "object",
+        "properties" : {
+          "branchCode" : {
+            "pattern" : "^BR\\d{3}$",
+            "type" : "string",
+            "description" : "New branch code",
+            "example" : "BR002"
+          },
+          "status" : {
+            "type" : "string",
+            "description" : "New account status",
+            "example" : "FROZEN",
+            "enum" : [ "ACTIVE", "DORMANT", "FROZEN", "CLOSED" ]
+          }
+        },
+        "description" : "Partial PATCH payload for updating branchCode and/or status"
+      }
+    }
+  }
+}

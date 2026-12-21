@@ -45,6 +45,8 @@ The daily tasks are designed to build progressive competency in modern Java deve
 | Day 27 | Daily Task 27 | REST Design Principles | Completed | School Library REST API design (14 endpoints + HATEOAS), critique & fix of 10 bad endpoint anti-patterns, full Smart Banking REST API design table (18 endpoints), and automated naming/status-code linter | `day-27: rest-design-principles` | [Day 27](./daily-tasks/day-27-rest-design-principles) |
 | Day 28 | Daily Task 28 | RESTful API Development — Part 1 | Completed | Books CRUD & query-param search API (201 + Location on create, 204 on delete) + Smart Banking Accounts Module 1 controllers, Java 21 DTO records, mapper layer, MockMvc tests, and Postman collection | `day-28: restful-api-development` | [Day 28](./daily-tasks/day-28-restful-api-development) |
 | Day 29 | Daily Task 29 | RESTful API Development — Part 2 | Completed | JSON & XML content negotiation (Accept/produces/consumes), true partial PATCH, nested /authors/{id}/books, X-API-Version=2 header versioning, complete Smart Banking Accounts + nested /accounts/{accountNumber}/transactions & /customers/{customerId}/accounts, and updated Postman collection | `day-29: restful-api-development` | [Day 29](./daily-tasks/day-29-restful-api-development) |
+| Day 30 | Daily Task 30 | Validation & Error Handling | Completed | Jakarta Bean Validation, custom validators (@ValidIsbn, @ValidCopyCounts, @ValidAccountOpening, @DistinctTransferAccounts), ValidationGroups (OnCreate/OnUpdate), global @RestControllerAdvice returning RFC 7807 ProblemDetail with fieldErrors (400/404/409/422, never 500), 13 MockMvc tests, and Postman collection | `day-30: validation-error-handling` | [Day 30](./daily-tasks/day-30-validation-error-handling) |
+| Day 31 | Daily Task 31 | API Documentation | Completed | OpenAPI 3.0 & Swagger UI via springdoc-openapi-starter-webmvc-ui across Books API and Smart Banking API (18 operations, 14 schemas) with @Tag, @Operation, @Parameter, @Schema, @ApiResponse, request/ProblemDetail examples, exported & validated openapi.json | `day-31: api-documentation` | [Day 31](./daily-tasks/day-31-api-documentation) |
 
 ## 📁 Repository Directory Structure
 
@@ -393,6 +395,33 @@ HCL-Daily-Tasks/
 │   │   ├── main/resources/application.yml
 │   │   └── test/java/com/hcl/rest/
 │   ├── pom.xml
+│   └── README.md
+├── daily-tasks/day-30-validation-error-handling/
+│   ├── deliverables/
+│   │   ├── day-30-validation-error-handling.postman_collection.json
+│   │   └── validation-and-error-report.md
+│   ├── notes/
+│   │   ├── bean-validation-and-custom-validators.md
+│   │   └── global-exception-handling-and-problem-detail.md
+│   ├── src/
+│   │   ├── main/java/com/hcl/validation/ (books, banking, common)
+│   │   ├── main/resources/application.yml
+│   │   └── test/java/com/hcl/validation/
+│   ├── pom.xml
+│   └── README.md
+├── daily-tasks/day-31-api-documentation/
+│   ├── deliverables/
+│   │   ├── api-documentation-report.md
+│   │   └── openapi.json
+│   ├── notes/
+│   │   ├── contract-first-vs-code-first-and-spec-validation.md
+│   │   └── openapi-and-springdoc-guide.md
+│   ├── src/
+│   │   ├── main/java/com/hcl/apidoc/ (books, banking, common, config)
+│   │   ├── main/resources/application.yml
+│   │   └── test/java/com/hcl/apidoc/
+│   ├── pom.xml
+│   ├── validate_openapi.py
 │   └── README.md
 └── README.md
 ```
