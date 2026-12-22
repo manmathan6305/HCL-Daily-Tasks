@@ -47,6 +47,7 @@ The daily tasks are designed to build progressive competency in modern Java deve
 | Day 29 | Daily Task 29 | RESTful API Development — Part 2 | Completed | JSON & XML content negotiation (Accept/produces/consumes), true partial PATCH, nested /authors/{id}/books, X-API-Version=2 header versioning, complete Smart Banking Accounts + nested /accounts/{accountNumber}/transactions & /customers/{customerId}/accounts, and updated Postman collection | `day-29: restful-api-development` | [Day 29](./daily-tasks/day-29-restful-api-development) |
 | Day 30 | Daily Task 30 | Validation & Error Handling | Completed | Jakarta Bean Validation, custom validators (@ValidIsbn, @ValidCopyCounts, @ValidAccountOpening, @DistinctTransferAccounts), ValidationGroups (OnCreate/OnUpdate), global @RestControllerAdvice returning RFC 7807 ProblemDetail with fieldErrors (400/404/409/422, never 500), 13 MockMvc tests, and Postman collection | `day-30: validation-error-handling` | [Day 30](./daily-tasks/day-30-validation-error-handling) |
 | Day 31 | Daily Task 31 | API Documentation | Completed | OpenAPI 3.0 & Swagger UI via springdoc-openapi-starter-webmvc-ui across Books API and Smart Banking API (18 operations, 14 schemas) with @Tag, @Operation, @Parameter, @Schema, @ApiResponse, request/ProblemDetail examples, exported & validated openapi.json | `day-31: api-documentation` | [Day 31](./daily-tasks/day-31-api-documentation) |
+| Day 32 | Daily Task 32 | Spring Data JPA — Part 1 | Completed | Books & 3NF Smart Banking JPA entities (@Id/@GeneratedValue/@Column), JpaRepository derived queries (findByAuthorContainingIgnoreCase), JPQL & native @Query, Flyway V1/V2 migrations (ddl-auto: validate), MySQL + persistent file-backed DB, and restart-durability test | `day-32: spring-data-jpa` | [Day 32](./daily-tasks/day-32-spring-data-jpa) |
 
 ## 📁 Repository Directory Structure
 
@@ -422,6 +423,19 @@ HCL-Daily-Tasks/
 │   │   └── test/java/com/hcl/apidoc/
 │   ├── pom.xml
 │   ├── validate_openapi.py
+│   └── README.md
+├── daily-tasks/day-32-spring-data-jpa/
+│   ├── deliverables/
+│   │   └── jpa-persistence-report.md
+│   ├── notes/
+│   │   ├── flyway-migrations-vs-ddl-auto.md
+│   │   └── jpa-entities-and-repositories.md
+│   ├── src/
+│   │   ├── main/java/com/hcl/jpa/ (books, banking, common)
+│   │   ├── main/resources/db/migration/ (V1__init_schema.sql, V2__seed_data.sql)
+│   │   ├── main/resources/ (application.yml, application-mysql.yml)
+│   │   └── test/java/com/hcl/jpa/
+│   ├── pom.xml
 │   └── README.md
 └── README.md
 ```
