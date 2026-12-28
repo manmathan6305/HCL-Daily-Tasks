@@ -1,16 +1,18 @@
-# 🚀 HCL Core Java & Engineering Track - Daily Hands-on Tasks
+# 🚀 HCL Java Full Stack & Engineering Track - Daily Hands-on Tasks
 
-This repository tracks the sequential daily hands-on coding tasks for the HCL Java Full Stack Training Program (Week 1 & 2 / Sprint 1).
+This repository tracks the sequential daily hands-on coding tasks and the **Smart Banking** domain project for the HCL Java Full Stack Training Program (Weeks 1–6 / Sprints 1–3).
 
 ## 🎯 Program Objective
-The daily tasks are designed to build progressive competency in modern Java development (Java 21 LTS), software engineering best practices, Maven project structures, object-oriented design patterns, Git workflow management, clean code principles, collections architecture, generic programming, and debugging methodologies.
+The daily tasks build progressive competency across Core & Modern Java (Java 21 LTS), relational database design & SQL transactions, Spring Core & Spring Boot, RESTful API design & development, Bean Validation & RFC 7807 error handling, OpenAPI 3.0 / Swagger documentation, and Spring Data JPA persistence with Flyway migrations.
 
 ## 🛠️ Technologies & Tools Used
 - **Language:** Java 21 (LTS)
-- **Build Tool:** Apache Maven (with multi-profile builds)
+- **Frameworks & Persistence:** Spring Boot 3.3.5 (Web MVC, Validation, Actuator, Spring Data JPA / Hibernate), Flyway Migrations, `springdoc-openapi` (Swagger UI)
+- **Databases:** MySQL 8, SQLite (SQL checkpoints), H2 (`MODE=MySQL`)
+- **Build & API Tools:** Apache Maven (multi-profile builds), Postman, Python validation scripts
 - **Version Control:** Git & GitHub
 - **IDE / Environment:** Antigravity / VS Code / IntelliJ / Terminal CLI
-- **Key Concepts:** JVM Architecture, Language Fundamentals, Control Flow, OOP & Design Patterns, Exception Handling, Collections Framework (List, Set, Queue, Map), Generics & PECS, Resource Management (AutoCloseable), AI-Assisted Debugging
+- **Key Concepts:** JVM Architecture, OOP & Design Patterns, Collections & Generics, Functional Programming & Streams, Concurrency (`CompletableFuture`), SQL Normalization (3NF) & ACID Transactions, IoC/DI, RESTful APIs & Content Negotiation, Bean Validation & RFC 7807 `ProblemDetail`, OpenAPI 3.0 Specs, JPA Entity Relationships, N+1 Prevention (`JOIN FETCH`), `Pageable`/`Sort`, `@Transactional` Rollback, and `@Version` Optimistic Locking
 
 ## 📅 Daily Progress Tracker
 
@@ -48,6 +50,9 @@ The daily tasks are designed to build progressive competency in modern Java deve
 | Day 30 | Daily Task 30 | Validation & Error Handling | Completed | Jakarta Bean Validation, custom validators (@ValidIsbn, @ValidCopyCounts, @ValidAccountOpening, @DistinctTransferAccounts), ValidationGroups (OnCreate/OnUpdate), global @RestControllerAdvice returning RFC 7807 ProblemDetail with fieldErrors (400/404/409/422, never 500), 13 MockMvc tests, and Postman collection | `day-30: validation-error-handling` | [Day 30](./daily-tasks/day-30-validation-error-handling) |
 | Day 31 | Daily Task 31 | API Documentation | Completed | OpenAPI 3.0 & Swagger UI via springdoc-openapi-starter-webmvc-ui across Books API and Smart Banking API (18 operations, 14 schemas) with @Tag, @Operation, @Parameter, @Schema, @ApiResponse, request/ProblemDetail examples, exported & validated openapi.json | `day-31: api-documentation` | [Day 31](./daily-tasks/day-31-api-documentation) |
 | Day 32 | Daily Task 32 | Spring Data JPA — Part 1 | Completed | Books & 3NF Smart Banking JPA entities (@Id/@GeneratedValue/@Column), JpaRepository derived queries (findByAuthorContainingIgnoreCase), JPQL & native @Query, Flyway V1/V2 migrations (ddl-auto: validate), MySQL + persistent file-backed DB, and restart-durability test | `day-32: spring-data-jpa` | [Day 32](./daily-tasks/day-32-spring-data-jpa) |
+| Day 33 | Daily Task 33 | Spring Data JPA — Part 2 | Completed | Author↔Book↔Category & Customer↔Branch↔Account↔Transaction JPA relationships, JOIN FETCH N+1 fix (verified via Hibernate Statistics), Pageable/Sort pagination, @Transactional borrow & transfer rollback + REQUIRES_NEW audit log, and @Version optimistic locking (409 Conflict) | `day-33: spring-data-jpa` | [Day 33](./daily-tasks/day-33-spring-data-jpa-part2) |
+| Day 34 | Daily Task 34 | AI Integration (Spring Boot) | Completed | Audited Copilot-generated Library Members CRUD (7 fixes) & Smart Banking Loans Module 2 (7 fixes: DTOs, plural URIs, 201+Location/204, @Valid, constructor DI, Pageable+JOIN FETCH, @Transactional disbursement) logged in AI-USAGE.md | `day-34: ai-integration-spring-boot` | [Day 34](./daily-tasks/day-34-ai-integration-spring-boot) |
+| Day 35 | Daily Task 35 | Project Build Day — Service 1 | Completed | Consolidated Smart Banking Accounts Service (REST, JSON/XML, partial PATCH, Bean Validation, RFC 7807 ProblemDetail, Swagger/OpenAPI, JPA + Flyway + JOIN FETCH + @Transactional + @Version, Actuator) with pair code review resolved | `day-35: project-build-day` | [Day 35](./daily-tasks/day-35-project-build-day) |
 
 ## 📁 Repository Directory Structure
 
@@ -435,6 +440,46 @@ HCL-Daily-Tasks/
 │   │   ├── main/resources/db/migration/ (V1__init_schema.sql, V2__seed_data.sql)
 │   │   ├── main/resources/ (application.yml, application-mysql.yml)
 │   │   └── test/java/com/hcl/jpa/
+│   ├── pom.xml
+│   └── README.md
+├── daily-tasks/day-33-spring-data-jpa-part2/
+│   ├── deliverables/
+│   │   └── jpa-part2-verification-report.md
+│   ├── notes/
+│   │   ├── relationships-n-plus-one-and-pagination.md
+│   │   └── transactional-rollback-and-optimistic-locking.md
+│   ├── src/
+│   │   ├── main/java/com/hcl/jpapart2/ (books, banking, common)
+│   │   ├── main/resources/db/migration/ (V1__init_schema.sql, V2__seed_data.sql)
+│   │   ├── main/resources/ (application.yml, application-mysql.yml)
+│   │   └── test/java/com/hcl/jpapart2/
+│   ├── pom.xml
+│   └── README.md
+├── daily-tasks/day-34-ai-integration-spring-boot/
+│   ├── deliverables/
+│   │   ├── AI-USAGE.md
+│   │   └── ai-review-log.md
+│   ├── notes/
+│   │   └── reviewing-ai-spring-boot-code.md
+│   ├── src/
+│   │   ├── main/java/com/hcl/ai/ (members, loans, common)
+│   │   ├── main/resources/db/migration/ (V1__init_schema.sql, V2__seed_data.sql)
+│   │   ├── main/resources/application.yml
+│   │   └── test/java/com/hcl/ai/
+│   ├── pom.xml
+│   └── README.md
+├── daily-tasks/day-35-project-build-day/
+│   ├── deliverables/
+│   │   ├── openapi.json
+│   │   ├── pair-code-review-checklist.md
+│   │   └── pr-review-resolution-log.md
+│   ├── notes/
+│   │   └── module-6-code-review-guidelines.md
+│   ├── src/
+│   │   ├── main/java/com/hcl/banking/ (accounts, common, config)
+│   │   ├── main/resources/db/migration/ (V1__init_schema.sql, V2__seed_data.sql)
+│   │   ├── main/resources/ (application.yml, application-mysql.yml)
+│   │   └── test/java/com/hcl/banking/
 │   ├── pom.xml
 │   └── README.md
 └── README.md

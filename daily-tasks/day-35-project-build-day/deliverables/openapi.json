@@ -1,0 +1,1118 @@
+{
+  "openapi" : "3.0.1",
+  "info" : {
+    "title" : "Smart Banking Service 1 â Accounts & Ledger API",
+    "description" : "Consolidated Module 6 domain service featuring:\n- JSON & XML content negotiation (`Accept` / `Content-Type`)\n- Full REST lifecycle (`GET` paginated, `POST` 201+Location, `PUT`, partial `PATCH`, `DELETE` 204)\n- Bean Validation & custom cross-field validators (`@ValidAccountOpening`, `@DistinctTransferAccounts`)\n- RFC 7807 `ProblemDetail` (`400`, `404`, `409`, `422`)\n- Spring Data JPA + Flyway + `@Transactional` + `@Version` optimistic locking\n",
+    "contact" : {
+      "name" : "Smart Banking Engineering",
+      "email" : "service1@hcl-banking.local"
+    },
+    "license" : {
+      "name" : "Apache 2.0",
+      "url" : "https://www.apache.org/licenses/LICENSE-2.0"
+    },
+    "version" : "v1.0.0"
+  },
+  "servers" : [ {
+    "url" : "http://localhost:8080",
+    "description" : "Local Service 1"
+  } ],
+  "tags" : [ {
+    "name" : "Transfers",
+    "description" : "Atomic inter-account fund transfers"
+  }, {
+    "name" : "Accounts",
+    "description" : "Account lifecycle and nested ledger transactions"
+  }, {
+    "name" : "Customers",
+    "description" : "Customer-scoped account portfolio endpoints"
+  } ],
+  "paths" : {
+    "/api/v1/accounts/{accountNumber}" : {
+      "get" : {
+        "tags" : [ "Accounts" ],
+        "summary" : "Get account by account number",
+        "description" : "Supports JSON and XML negotiation via Accept header.",
+        "operationId" : "getAccount",
+        "parameters" : [ {
+          "name" : "accountNumber",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "pattern" : "^ACC\\d{5,}$",
+            "type" : "string"
+          },
+          "example" : "ACC10001"
+        } ],
+        "responses" : {
+          "404" : {
+            "description" : "Account not found",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "Invalid accountNumber format",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "200" : {
+            "description" : "Account found",
+            "content" : {
+              "application/xml" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AccountResponse"
+                }
+              },
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AccountResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put" : {
+        "tags" : [ "Accounts" ],
+        "summary" : "Replace an existing account",
+        "description" : "Full PUT update of branchCode, accountType, and status.",
+        "operationId" : "updateAccount",
+        "parameters" : [ {
+          "name" : "accountNumber",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "pattern" : "^ACC\\d{5,}$",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/xml" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/UpdateAccountRequest"
+              }
+            },
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/UpdateAccountRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "400" : {
+            "description" : "Validation error",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "404" : {
+            "description" : "Account or branch not found",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "200" : {
+            "description" : "Account updated",
+            "content" : {
+              "application/xml" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AccountResponse"
+                }
+              },
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AccountResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete" : {
+        "tags" : [ "Accounts" ],
+        "summary" : "Delete a zero-balance account",
+        "description" : "Deletes an account when balance is zero and returns 204 No Content.",
+        "operationId" : "deleteAccount",
+        "parameters" : [ {
+          "name" : "accountNumber",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "pattern" : "^ACC\\d{5,}$",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "422" : {
+            "description" : "Non-zero balance cannot be deleted",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "404" : {
+            "description" : "Account not found",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "204" : {
+            "description" : "Account deleted"
+          }
+        }
+      },
+      "patch" : {
+        "tags" : [ "Accounts" ],
+        "summary" : "Partially update an account",
+        "description" : "Partial PATCH update of branchCode and/or status.",
+        "operationId" : "patchAccount",
+        "parameters" : [ {
+          "name" : "accountNumber",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "pattern" : "^ACC\\d{5,}$",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/xml" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/PatchAccountRequest"
+              }
+            },
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/PatchAccountRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "422" : {
+            "description" : "Cannot close non-zero balance account",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "404" : {
+            "description" : "Account not found",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "200" : {
+            "description" : "Account patched",
+            "content" : {
+              "application/xml" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AccountResponse"
+                }
+              },
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AccountResponse"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "Invalid PATCH payload",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/transfers" : {
+      "post" : {
+        "tags" : [ "Transfers" ],
+        "summary" : "Execute an atomic inter-account transfer",
+        "description" : "Protected by @Transactional rollback and @Version optimistic locking.",
+        "operationId" : "executeTransfer",
+        "requestBody" : {
+          "content" : {
+            "application/xml" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/TransferRequest"
+              }
+            },
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/TransferRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "409" : {
+            "description" : "Optimistic lock conflict",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "201" : {
+            "description" : "Transfer completed",
+            "content" : {
+              "application/xml" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/TransferResponse"
+                }
+              },
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/TransferResponse"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "Same account or validation error",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "422" : {
+            "description" : "Insufficient funds or inactive account",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/accounts" : {
+      "get" : {
+        "tags" : [ "Accounts" ],
+        "summary" : "List or filter accounts (paginated)",
+        "description" : "Returns paginated accounts with JOIN FETCH on customer and branch (no N+1).",
+        "operationId" : "listAccounts",
+        "parameters" : [ {
+          "name" : "customerId",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "pattern" : "^CUST\\d{3,6}$",
+            "type" : "string"
+          },
+          "example" : "CUST001"
+        }, {
+          "name" : "branchCode",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "pattern" : "^BR\\d{3}$",
+            "type" : "string"
+          },
+          "example" : "BR001"
+        }, {
+          "name" : "accountType",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "enum" : [ "SAVINGS", "CURRENT", "SALARY", "FD" ]
+          }
+        }, {
+          "name" : "status",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "enum" : [ "ACTIVE", "DORMANT", "FROZEN", "CLOSED" ]
+          }
+        }, {
+          "name" : "pageable",
+          "in" : "query",
+          "required" : true,
+          "schema" : {
+            "$ref" : "#/components/schemas/Pageable"
+          }
+        } ],
+        "responses" : {
+          "400" : {
+            "description" : "Invalid filter",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "200" : {
+            "description" : "Page of accounts retrieved",
+            "content" : {
+              "application/xml" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PagedModel"
+                }
+              },
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PagedModel"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post" : {
+        "tags" : [ "Accounts" ],
+        "summary" : "Open a new bank account",
+        "description" : "Validates minimum opening deposit per AccountType (@ValidAccountOpening) and persists via JPA.",
+        "operationId" : "createAccount",
+        "requestBody" : {
+          "content" : {
+            "application/xml" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/CreateAccountRequest"
+              },
+              "examples" : {
+                "OpenFdAccount" : {
+                  "description" : "OpenFdAccount",
+                  "value" : {
+                    "customerId" : "CUST009",
+                    "branchCode" : "BR001",
+                    "accountType" : "FD",
+                    "initialDeposit" : 25000.0,
+                    "ownerEmail" : "priya.iyer@hclbank.local"
+                  }
+                }
+              }
+            },
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/CreateAccountRequest"
+              },
+              "examples" : {
+                "OpenFdAccount" : {
+                  "description" : "OpenFdAccount",
+                  "value" : {
+                    "customerId" : "CUST009",
+                    "branchCode" : "BR001",
+                    "accountType" : "FD",
+                    "initialDeposit" : 25000.0,
+                    "ownerEmail" : "priya.iyer@hclbank.local"
+                  }
+                }
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "400" : {
+            "description" : "Validation error",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "404" : {
+            "description" : "Customer or branch not found",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "201" : {
+            "description" : "Account created with Location header",
+            "content" : {
+              "application/xml" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AccountResponse"
+                }
+              },
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AccountResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/accounts/{accountNumber}/transactions" : {
+      "get" : {
+        "tags" : [ "Accounts" ],
+        "summary" : "List account ledger transactions (paginated)",
+        "description" : "Returns paginated transactions for an account.",
+        "operationId" : "listAccountTransactions",
+        "parameters" : [ {
+          "name" : "accountNumber",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "pattern" : "^ACC\\d{5,}$",
+            "type" : "string"
+          }
+        }, {
+          "name" : "txnType",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "enum" : [ "CREDIT", "DEBIT" ]
+          }
+        }, {
+          "name" : "channel",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "enum" : [ "ATM", "UPI", "NEFT", "IMPS", "BRANCH", "TRANSFER", "CARD", "CASH" ]
+          }
+        }, {
+          "name" : "pageable",
+          "in" : "query",
+          "required" : true,
+          "schema" : {
+            "$ref" : "#/components/schemas/Pageable"
+          }
+        } ],
+        "responses" : {
+          "404" : {
+            "description" : "Account not found",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "Invalid accountNumber or query filter",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "200" : {
+            "description" : "Transactions page retrieved",
+            "content" : {
+              "application/xml" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PagedModel"
+                }
+              },
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PagedModel"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post" : {
+        "tags" : [ "Accounts" ],
+        "summary" : "Post a ledger transaction",
+        "description" : "Records a CREDIT or DEBIT transaction on an ACTIVE account.",
+        "operationId" : "recordTransaction",
+        "parameters" : [ {
+          "name" : "accountNumber",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "pattern" : "^ACC\\d{5,}$",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/xml" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/CreateTransactionRequest"
+              }
+            },
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/CreateTransactionRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "400" : {
+            "description" : "Validation error",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "422" : {
+            "description" : "Dormant account or overdraft",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "201" : {
+            "description" : "Transaction posted",
+            "content" : {
+              "application/xml" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/TransactionResponse"
+                }
+              },
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/TransactionResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/customers/{customerId}/accounts" : {
+      "get" : {
+        "tags" : [ "Customers" ],
+        "summary" : "List accounts for a customer (paginated)",
+        "operationId" : "listCustomerAccounts",
+        "parameters" : [ {
+          "name" : "customerId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "pattern" : "^CUST\\d{3,6}$",
+            "type" : "string"
+          }
+        }, {
+          "name" : "status",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "enum" : [ "ACTIVE", "DORMANT", "FROZEN", "CLOSED" ]
+          }
+        }, {
+          "name" : "pageable",
+          "in" : "query",
+          "required" : true,
+          "schema" : {
+            "$ref" : "#/components/schemas/Pageable"
+          }
+        } ],
+        "responses" : {
+          "404" : {
+            "description" : "Customer not found",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "Invalid customerId pattern",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "200" : {
+            "description" : "Customer accounts page retrieved",
+            "content" : {
+              "application/xml" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PagedModel"
+                }
+              },
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PagedModel"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/customers/{customerId}/accounts/summary" : {
+      "get" : {
+        "tags" : [ "Customers" ],
+        "summary" : "Get active balance summary for a customer",
+        "operationId" : "getCustomerBalanceSummary",
+        "parameters" : [ {
+          "name" : "customerId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "pattern" : "^CUST\\d{3,6}$",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "404" : {
+            "description" : "Customer not found",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "200" : {
+            "description" : "Active balance summary retrieved",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "object",
+                  "additionalProperties" : {
+                    "type" : "object"
+                  }
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "Invalid customerId pattern",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components" : {
+    "schemas" : {
+      "UpdateAccountRequest" : {
+        "required" : [ "accountType", "branchCode", "status" ],
+        "type" : "object",
+        "properties" : {
+          "branchCode" : {
+            "pattern" : "^BR\\d{3}$",
+            "type" : "string",
+            "example" : "BR002"
+          },
+          "accountType" : {
+            "type" : "string",
+            "example" : "SAVINGS",
+            "enum" : [ "SAVINGS", "CURRENT", "SALARY", "FD" ]
+          },
+          "status" : {
+            "type" : "string",
+            "example" : "ACTIVE",
+            "enum" : [ "ACTIVE", "DORMANT", "FROZEN", "CLOSED" ]
+          }
+        },
+        "description" : "Full PUT replacement payload for an existing account"
+      },
+      "ProblemDetail" : {
+        "type" : "object",
+        "properties" : {
+          "type" : {
+            "type" : "string",
+            "format" : "uri"
+          },
+          "title" : {
+            "type" : "string"
+          },
+          "status" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "detail" : {
+            "type" : "string"
+          },
+          "instance" : {
+            "type" : "string",
+            "format" : "uri"
+          },
+          "properties" : {
+            "type" : "object",
+            "additionalProperties" : {
+              "type" : "object"
+            }
+          }
+        }
+      },
+      "AccountResponse" : {
+        "type" : "object",
+        "properties" : {
+          "accountNumber" : {
+            "type" : "string",
+            "example" : "ACC10001"
+          },
+          "customerId" : {
+            "type" : "string",
+            "example" : "CUST001"
+          },
+          "customerName" : {
+            "type" : "string",
+            "example" : "Ananya Rao"
+          },
+          "branchCode" : {
+            "type" : "string",
+            "example" : "BR001"
+          },
+          "branchName" : {
+            "type" : "string",
+            "example" : "Mumbai Nariman Point"
+          },
+          "accountType" : {
+            "type" : "string",
+            "example" : "SAVINGS",
+            "enum" : [ "SAVINGS", "CURRENT", "SALARY", "FD" ]
+          },
+          "balance" : {
+            "type" : "number",
+            "example" : 125000.0
+          },
+          "status" : {
+            "type" : "string",
+            "example" : "ACTIVE",
+            "enum" : [ "ACTIVE", "DORMANT", "FROZEN", "CLOSED" ]
+          },
+          "openedDate" : {
+            "type" : "string",
+            "format" : "date",
+            "example" : "2024-03-15"
+          },
+          "ownerEmail" : {
+            "type" : "string",
+            "example" : "ananya.rao@hclbank.local"
+          },
+          "version" : {
+            "type" : "integer",
+            "format" : "int64",
+            "example" : 0
+          }
+        },
+        "description" : "Bank account summary representation"
+      },
+      "TransferRequest" : {
+        "required" : [ "amount", "destinationAccountNumber", "remarks", "sourceAccountNumber" ],
+        "type" : "object",
+        "properties" : {
+          "sourceAccountNumber" : {
+            "pattern" : "^ACC\\d{5,}$",
+            "type" : "string",
+            "example" : "ACC10001"
+          },
+          "destinationAccountNumber" : {
+            "pattern" : "^ACC\\d{5,}$",
+            "type" : "string",
+            "example" : "ACC10003"
+          },
+          "amount" : {
+            "minimum" : 1.0,
+            "exclusiveMinimum" : false,
+            "type" : "number",
+            "example" : 5000.0
+          },
+          "remarks" : {
+            "maxLength" : 140,
+            "minLength" : 3,
+            "type" : "string",
+            "example" : "Monthly savings sweep"
+          },
+          "simulateCreditFailure" : {
+            "type" : "boolean",
+            "example" : false
+          }
+        },
+        "description" : "Atomic inter-account fund transfer request"
+      },
+      "TransferResponse" : {
+        "type" : "object",
+        "properties" : {
+          "transferReference" : {
+            "type" : "string",
+            "example" : "TRF-9A1B2C3D"
+          },
+          "sourceAccountNumber" : {
+            "type" : "string",
+            "example" : "ACC10001"
+          },
+          "destinationAccountNumber" : {
+            "type" : "string",
+            "example" : "ACC10003"
+          },
+          "amount" : {
+            "type" : "number",
+            "example" : 5000.0
+          },
+          "sourceBalanceAfter" : {
+            "type" : "number",
+            "example" : 120000.0
+          },
+          "destinationBalanceAfter" : {
+            "type" : "number",
+            "example" : 87000.5
+          },
+          "timestamp" : {
+            "type" : "string",
+            "format" : "date-time",
+            "example" : "2026-12-28T08:05:00Z"
+          },
+          "remarks" : {
+            "type" : "string",
+            "example" : "Monthly savings sweep"
+          }
+        },
+        "description" : "Fund transfer confirmation representation"
+      },
+      "CreateAccountRequest" : {
+        "required" : [ "accountType", "branchCode", "customerId", "initialDeposit", "ownerEmail" ],
+        "type" : "object",
+        "properties" : {
+          "customerId" : {
+            "pattern" : "^CUST\\d{3,6}$",
+            "type" : "string",
+            "example" : "CUST009"
+          },
+          "branchCode" : {
+            "pattern" : "^BR\\d{3}$",
+            "type" : "string",
+            "example" : "BR001"
+          },
+          "accountType" : {
+            "type" : "string",
+            "example" : "FD",
+            "enum" : [ "SAVINGS", "CURRENT", "SALARY", "FD" ]
+          },
+          "initialDeposit" : {
+            "minimum" : 0.0,
+            "exclusiveMinimum" : false,
+            "type" : "number",
+            "example" : 25000.0
+          },
+          "ownerEmail" : {
+            "type" : "string",
+            "example" : "priya.iyer@hclbank.local"
+          }
+        },
+        "description" : "Request payload for opening a new Smart Banking account"
+      },
+      "CreateTransactionRequest" : {
+        "required" : [ "amount", "channel", "description", "txnType" ],
+        "type" : "object",
+        "properties" : {
+          "txnType" : {
+            "type" : "string",
+            "example" : "DEBIT",
+            "enum" : [ "CREDIT", "DEBIT" ]
+          },
+          "channel" : {
+            "type" : "string",
+            "example" : "UPI",
+            "enum" : [ "ATM", "UPI", "NEFT", "IMPS", "BRANCH", "TRANSFER", "CARD", "CASH" ]
+          },
+          "amount" : {
+            "minimum" : 0.01,
+            "exclusiveMinimum" : false,
+            "type" : "number",
+            "example" : 2500.0
+          },
+          "description" : {
+            "maxLength" : 140,
+            "minLength" : 3,
+            "type" : "string",
+            "example" : "Utility bill payment"
+          }
+        },
+        "description" : "Payload to post a CREDIT or DEBIT ledger transaction"
+      },
+      "TransactionResponse" : {
+        "type" : "object",
+        "properties" : {
+          "transactionId" : {
+            "type" : "string",
+            "example" : "TXN5001"
+          },
+          "accountNumber" : {
+            "type" : "string",
+            "example" : "ACC10001"
+          },
+          "txnType" : {
+            "type" : "string",
+            "example" : "CREDIT",
+            "enum" : [ "CREDIT", "DEBIT" ]
+          },
+          "channel" : {
+            "type" : "string",
+            "example" : "NEFT",
+            "enum" : [ "ATM", "UPI", "NEFT", "IMPS", "BRANCH", "TRANSFER", "CARD", "CASH" ]
+          },
+          "amount" : {
+            "type" : "number",
+            "example" : 25000.0
+          },
+          "balanceAfter" : {
+            "type" : "number",
+            "example" : 125000.0
+          },
+          "txnTimestamp" : {
+            "type" : "string",
+            "format" : "date-time",
+            "example" : "2026-12-10T09:15:00Z"
+          },
+          "description" : {
+            "type" : "string",
+            "example" : "Monthly salary credit"
+          }
+        },
+        "description" : "Account ledger transaction representation"
+      },
+      "PatchAccountRequest" : {
+        "type" : "object",
+        "properties" : {
+          "branchCode" : {
+            "pattern" : "^BR\\d{3}$",
+            "type" : "string",
+            "example" : "BR002"
+          },
+          "status" : {
+            "type" : "string",
+            "example" : "FROZEN",
+            "enum" : [ "ACTIVE", "DORMANT", "FROZEN", "CLOSED" ]
+          }
+        },
+        "description" : "Partial PATCH payload for updating branchCode and/or status"
+      },
+      "Pageable" : {
+        "type" : "object",
+        "properties" : {
+          "page" : {
+            "minimum" : 0,
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "size" : {
+            "minimum" : 1,
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "sort" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          }
+        }
+      },
+      "PageMetadata" : {
+        "type" : "object",
+        "properties" : {
+          "size" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "number" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "totalElements" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "totalPages" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }
+      },
+      "PagedModel" : {
+        "type" : "object",
+        "properties" : {
+          "content" : {
+            "type" : "array",
+            "items" : {
+              "type" : "object"
+            }
+          },
+          "page" : {
+            "$ref" : "#/components/schemas/PageMetadata"
+          }
+        }
+      }
+    }
+  }
+}
