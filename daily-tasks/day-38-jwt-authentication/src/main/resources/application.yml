@@ -1,0 +1,27 @@
+spring:
+  application:
+    name: jwt-authentication
+  mvc:
+    problemdetails:
+      enabled: true
+  datasource:
+    url: jdbc:h2:file:./data/hcl-day38-db;MODE=MySQL;DATABASE_TO_LOWER=TRUE;DB_CLOSE_DELAY=-1
+    driver-class-name: org.h2.Driver
+    username: sa
+    password:
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+
+security:
+  jwt:
+    secret: ${JWT_SECRET:aGNsLXNtYXJ0LWJhbmtpbmctZGV2LXNlY3JldC01MTItYml0LWtleS1mb3Itand0LXNpZ25pbmctMjAyNg==}
+    access-expiration-ms: 300000
+    refresh-expiration-ms: 604800000
+
+server:
+  port: 8080
