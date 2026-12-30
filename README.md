@@ -53,6 +53,10 @@ The daily tasks build progressive competency across Core & Modern Java (Java 21 
 | Day 33 | Daily Task 33 | Spring Data JPA — Part 2 | Completed | Author↔Book↔Category & Customer↔Branch↔Account↔Transaction JPA relationships, JOIN FETCH N+1 fix (verified via Hibernate Statistics), Pageable/Sort pagination, @Transactional borrow & transfer rollback + REQUIRES_NEW audit log, and @Version optimistic locking (409 Conflict) | `day-33: spring-data-jpa` | [Day 33](./daily-tasks/day-33-spring-data-jpa-part2) |
 | Day 34 | Daily Task 34 | AI Integration (Spring Boot) | Completed | Audited Copilot-generated Library Members CRUD (7 fixes) & Smart Banking Loans Module 2 (7 fixes: DTOs, plural URIs, 201+Location/204, @Valid, constructor DI, Pageable+JOIN FETCH, @Transactional disbursement) logged in AI-USAGE.md | `day-34: ai-integration-spring-boot` | [Day 34](./daily-tasks/day-34-ai-integration-spring-boot) |
 | Day 35 | Daily Task 35 | Project Build Day — Service 1 | Completed | Consolidated Smart Banking Accounts Service (REST, JSON/XML, partial PATCH, Bean Validation, RFC 7807 ProblemDetail, Swagger/OpenAPI, JPA + Flyway + JOIN FETCH + @Transactional + @Version, Actuator) with pair code review resolved | `day-35: project-build-day` | [Day 35](./daily-tasks/day-35-project-build-day) |
+| Day 36 | Daily Task 36 | Sprint 3 Review — Swagger Demo | Completed | 5-minute Swagger demo walkthrough of Service 1 (11 operations), Q&A defense, Sprint 3 retrospective (what went well / to improve), and updated Sprint 4 Security backlog plan | `day-36: sprint-3-review` | [Day 36](./daily-tasks/day-36-sprint-3-review) |
+| Day 37 | Daily Task 37 | Authentication & Authorization | Completed | Spring Security 6 SecurityFilterChain, in-DB BCrypt users (USER/ADMIN, CUSTOMER/TELLER/ADMIN), URL + @PreAuthorize RBAC, CORS/CSRF config, custom 401/403 RFC 7807 JSON handlers, and Postman collection | `day-37: authentication-authorization` | [Day 37](./daily-tasks/day-37-authentication-authorization) |
+| Day 38 | Daily Task 38 | JWT Authentication | Completed | Stateless JWT login/refresh/logout (5-min access token, refresh rotation, DB jti revocation list), OncePerRequestFilter rejecting tampered/expired/revoked tokens, anti-IDOR @PreAuthorize ownership checks, sequence diagram, and Postman collection | `day-38: jwt-authentication` | [Day 38](./daily-tasks/day-38-jwt-authentication) |
+| Day 39 | Daily Task 39 | AI Integration (Security) | Completed | Flaw Hunt auditing 3 AI-generated security configs (all 11 planted flaws detected & fixed: broad permitAll, CORS wildcard+credentials, stateful CSRF, weak secret, no expiry, token logging, missing type/method-sec, NoOpPasswordEncoder, IDOR) + AI-USAGE.md review | `day-39: ai-integration-security` | [Day 39](./daily-tasks/day-39-ai-integration-security) |
 
 ## 📁 Repository Directory Structure
 
@@ -480,6 +484,50 @@ HCL-Daily-Tasks/
 │   │   ├── main/resources/db/migration/ (V1__init_schema.sql, V2__seed_data.sql)
 │   │   ├── main/resources/ (application.yml, application-mysql.yml)
 │   │   └── test/java/com/hcl/banking/
+│   ├── pom.xml
+│   └── README.md
+├── daily-tasks/day-36-sprint-3-review/
+│   ├── deliverables/
+│   │   ├── sprint-3-retrospective.md
+│   │   ├── sprint-3-review-demo.md
+│   │   └── sprint-4-backlog-plan.md
+│   ├── notes/
+│   │   └── sprint-review-and-retro-format.md
+│   └── README.md
+├── daily-tasks/day-37-authentication-authorization/
+│   ├── deliverables/
+│   │   ├── day-37-security-rbac.postman_collection.json
+│   │   └── rbac-verification-report.md
+│   ├── notes/
+│   │   └── spring-security-filter-chain-and-rbac.md
+│   ├── src/
+│   │   ├── main/java/com/hcl/security/ (auth, banking, books, security)
+│   │   ├── main/resources/db/migration/ (V1__init_schema.sql, V2__seed_data.sql)
+│   │   └── test/java/com/hcl/security/
+│   ├── pom.xml
+│   └── README.md
+├── daily-tasks/day-38-jwt-authentication/
+│   ├── deliverables/
+│   │   ├── auth-flow-sequence-diagram.md
+│   │   ├── day-38-jwt-auth.postman_collection.json
+│   │   └── jwt-verification-report.md
+│   ├── notes/
+│   │   └── jwt-lifecycle-and-idor-prevention.md
+│   ├── src/
+│   │   ├── main/java/com/hcl/jwt/ (auth, banking, jwt, security)
+│   │   ├── main/resources/db/migration/ (V1__init_schema.sql, V2__seed_data.sql)
+│   │   └── test/java/com/hcl/jwt/
+│   ├── pom.xml
+│   └── README.md
+├── daily-tasks/day-39-ai-integration-security/
+│   ├── deliverables/
+│   │   ├── AI-USAGE.md
+│   │   └── flaw-hunt-report.md
+│   ├── notes/
+│   │   └── ai-security-flaw-checklist.md
+│   ├── src/
+│   │   ├── main/java/com/hcl/secaudit/ (flawhunt, hardened)
+│   │   └── test/java/com/hcl/secaudit/
 │   ├── pom.xml
 │   └── README.md
 └── README.md

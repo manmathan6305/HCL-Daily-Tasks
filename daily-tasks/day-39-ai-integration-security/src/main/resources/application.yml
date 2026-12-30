@@ -1,0 +1,11 @@
+spring:
+  application:
+    name: ai-integration-security
+
+security:
+  jwt:
+    secret: ${JWT_SECRET:aGNsLXNtYXJ0LWJhbmtpbmctZGV2LXNlY3JldC01MTItYml0LWtleS1mb3Itand0LXNpZ25pbmctMjAyNg==}
+    access-expiration-ms: 300000
+
+server:
+  port: 8080
