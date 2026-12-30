@@ -1,0 +1,55 @@
+{
+  "info": {
+    "name": "Day 37 - Spring Security RBAC (Books & Smart Banking)",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [{ "key": "baseUrl", "value": "http://localhost:8080" }],
+  "item": [
+    {
+      "name": "Books - Unauthenticated (401)",
+      "request": { "method": "GET", "url": "{{baseUrl}}/api/v1/books" }
+    },
+    {
+      "name": "Books - USER GET (200)",
+      "request": {
+        "method": "GET",
+        "auth": { "type": "basic", "basic": [{ "key": "username", "value": "reader" }, { "key": "password", "value": "Reader@123" }] },
+        "url": "{{baseUrl}}/api/v1/books"
+      }
+    },
+    {
+      "name": "Books - USER POST Forbidden (403)",
+      "request": {
+        "method": "POST",
+        "auth": { "type": "basic", "basic": [{ "key": "username", "value": "reader" }, { "key": "password", "value": "Reader@123" }] },
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\"isbn\":\"978-0132350884\",\"title\":\"Clean Code\",\"author\":\"Robert Martin\",\"availableCopies\":3}" },
+        "url": "{{baseUrl}}/api/v1/books"
+      }
+    },
+    {
+      "name": "Banking - CUSTOMER List All Accounts Forbidden (403)",
+      "request": {
+        "method": "GET",
+        "auth": { "type": "basic", "basic": [{ "key": "username", "value": "ananya.rao" }, { "key": "password", "value": "Cust@123" }] },
+        "url": "{{baseUrl}}/api/v1/accounts"
+      }
+    },
+    {
+      "name": "Banking - TELLER List All Accounts (200)",
+      "request": {
+        "method": "GET",
+        "auth": { "type": "basic", "basic": [{ "key": "username", "value": "teller.kiran" }, { "key": "password", "value": "Teller@123" }] },
+        "url": "{{baseUrl}}/api/v1/accounts"
+      }
+    },
+    {
+      "name": "Banking - ADMIN Audit Summary (200)",
+      "request": {
+        "method": "GET",
+        "auth": { "type": "basic", "basic": [{ "key": "username", "value": "bank.admin" }, { "key": "password", "value": "BankAdmin@123" }] },
+        "url": "{{baseUrl}}/api/v1/admin/audit-summary"
+      }
+    }
+  ]
+}
